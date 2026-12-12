@@ -41,8 +41,8 @@ export default async function Home() {
               <span className="brand-name">Stadshuset</span>
               <span className="brand-tagline">Azeroths kommunhus</span>
             </span>
-          </Link>/*
-          {session?.user ? (
+          </Link>
+          {/*session?.user ? (
             <form
               action={async () => {
                 "use server";
@@ -64,7 +64,7 @@ export default async function Home() {
                 Logga in med Discord
               </button>
             </form>
-          )}*/
+          )*/}
         </div>
       </header>
 
