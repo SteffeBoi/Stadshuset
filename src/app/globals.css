@@ -1,0 +1,249 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --background: #f4f1e9;
+  --foreground: #202a35;
+  --navy: #18334c;
+  --navy-deep: #10283e;
+  --gold: #c9a96a;
+  --muted: #65717b;
+  --paper: #fffefa;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: Arial, Helvetica, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+a {
+  color: inherit;
+}
+
+.site-header {
+  background: var(--navy-deep);
+  color: white;
+}
+
+.site-header-inner {
+  margin: 0 auto;
+  max-width: 1180px;
+  padding: 1.15rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: white;
+  text-decoration: none;
+}
+
+.brand-mark {
+  width: 2.7rem;
+  height: 2.7rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-family: Georgia, serif;
+  font-size: 1.45rem;
+}
+
+.brand-name {
+  display: block;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.35rem;
+  letter-spacing: 0.035em;
+}
+
+.brand-tagline {
+  display: block;
+  margin-top: 0.15rem;
+  color: #c3ced7;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.header-action {
+  border: 1px solid #71869a;
+  border-radius: 0.25rem;
+  padding: 0.65rem 0.9rem;
+  background: transparent;
+  color: white;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.header-action:hover {
+  border-color: var(--gold);
+  color: #f2d89e;
+}
+
+.page-main {
+  margin: 0 auto;
+  max-width: 1180px;
+  padding: 2.5rem 1.5rem 4rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.8rem;
+  color: #8b6c35;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(2rem, 6vw, 4.75rem);
+  border-top: 4px solid var(--gold);
+  background:
+    radial-gradient(ellipse at 85% 15%, rgb(201 169 106 / 18%), transparent 34%),
+    linear-gradient(120deg, var(--navy-deep), var(--navy));
+  color: white;
+}
+
+.hero::after {
+  position: absolute;
+  right: -3rem;
+  bottom: -7rem;
+  width: 23rem;
+  height: 23rem;
+  border: 1px solid rgb(201 169 106 / 28%);
+  border-radius: 50%;
+  content: "";
+}
+
+.hero h1 {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  font-weight: 400;
+  line-height: 1.04;
+}
+
+.hero p:not(.eyebrow) {
+  position: relative;
+  z-index: 1;
+  max-width: 570px;
+  margin: 1.25rem 0 0;
+  color: #d7e0e6;
+  font-size: 1.1rem;
+  line-height: 1.7;
+}
+
+.hero .eyebrow {
+  position: relative;
+  z-index: 1;
+  color: #e2c98f;
+}
+
+.section-heading {
+  margin: 2.6rem 0 1.15rem;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.section-heading h2 {
+  margin: 0;
+  color: var(--navy-deep);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.8rem;
+  font-weight: 400;
+}
+
+.section-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.service-card {
+  min-height: 155px;
+  padding: 1.4rem;
+  border: 1px solid #e0dbcf;
+  border-left: 3px solid var(--gold);
+  background: var(--paper);
+}
+
+.service-card h3 {
+  margin: 0;
+  color: var(--navy);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.3rem;
+  font-weight: 400;
+}
+
+.service-card p {
+  margin: 0.6rem 0 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.status-note {
+  margin-top: 2rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid #dfd6c3;
+  background: #eee8d9;
+  color: #4b4d48;
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.status-note strong {
+  color: var(--navy);
+}
+
+.site-footer {
+  padding: 1.4rem 1.5rem;
+  background: var(--navy-deep);
+  color: #c3ced7;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 640px) {
+  .site-header-inner {
+    align-items: flex-start;
+  }
+
+  .brand-tagline {
+    font-size: 0.62rem;
+  }
+
+  .service-grid {
+    grid-template-columns: 1fr;
+  }
+}

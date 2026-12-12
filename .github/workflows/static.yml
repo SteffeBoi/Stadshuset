@@ -1,0 +1,28 @@
+name: Deploy Stadshuset
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-stadshuset
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v6
+      - name: Deploy to server
+        run: |
+          rsync -av --delete \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='.env' \
+            ./ /var/www/websites/stadshuset/
+          cd /var/www/websites/stadshuset
+          docker compose up -d --build
