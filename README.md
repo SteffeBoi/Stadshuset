@@ -1,7 +1,7 @@
 # Stadshuset
 
 En svensk webbportal för World of Warcraft-guilden Stadshuset. Projektet körs
-med Next.js, PostgreSQL och Docker Compose. Inloggning sker via Discord.
+med Next.js, PostgreSQL och Docker Compose.
 
 ## Kom igång på Linux-server
 
@@ -14,25 +14,18 @@ med Next.js, PostgreSQL och Docker Compose. Inloggning sker via Discord.
    chmod 600 .env
    ```
 
-3. Ange ett starkt `POSTGRES_PASSWORD` och `AUTH_SECRET` i `.env`.
-   Skapa exempelvis hemligheter med `openssl rand -hex 32`.
+3. Ange ett starkt `POSTGRES_PASSWORD` i `.env`.
    `DATABASE_URL` ska använda samma databasnamn, användarnamn och lösenord.
-4. Skapa en Discord-applikation i Discord Developer Portal och lägg till
-   `http://localhost:3000/api/auth/callback/discord` som OAuth2 Redirect URI.
-   Fyll i `AUTH_DISCORD_ID` och `AUTH_DISCORD_SECRET` i `.env`.
-5. Starta tjänsterna:
+4. Starta tjänsterna:
 
    ```sh
    docker compose up --build -d
    ```
 
-6. Öppna `http://localhost:3000`.
+5. Öppna `http://localhost:3000`.
 
 Compose publicerar webbappen och databasen endast på serverns loopback-adress.
-För åtkomst via `stadshuset.dog`, sätt `AUTH_URL` till
-`https://stadshuset.dog` och lägg till
-`https://stadshuset.dog/api/auth/callback/discord` som Discord OAuth2 Redirect
-URI. Öppna inte PostgreSQL-porten mot internet.
+Öppna inte PostgreSQL-porten mot internet.
 
 ### Caddy
 
@@ -93,29 +86,29 @@ jobs:
 nya versioner. Begränsa vem som får pusha till `main`: en self-hosted runner
 med Docker-åtkomst kan påverka hela servern.
 
-## Utveckling utan appcontainern
+## Lokal utveckling utan appcontainern
 
-Det här utvecklingssättet kräver Node.js 22 eller senare och npm på Linux-
-maskinen. Det behövs inte för den vanliga Docker-deployen ovan.
+Det här utvecklingssättet kräver Node.js 22 eller senare och npm.
 
 ```sh
 npm ci
 cp .env.example .env
-chmod 600 .env
+```
+
+Ange ett lokalt `POSTGRES_PASSWORD` i `.env`, och använd samma databaslösenord
+i `DATABASE_URL`. Starta sedan PostgreSQL och appen:
+
+```sh
 docker compose up -d db
 npm run db:generate
-npm run db:migrate -- --name init
+npm run db:deploy
 npm run dev
 ```
 
-## Behörigheter
-
-Nya Discord-konton får rollen `MEMBER`. Rollerna `OFFICER` och `ADMIN` finns
-som grund för framtida rollstyrda sidor. Ändring av roller görs manuellt i
-databasen tills en säker administrationsfunktion har byggts.
+Öppna `http://localhost:3000/anslagstavla`.
 
 ## Projektstatus
 
-Första grunden innehåller startsida, Discord OAuth, användarsessioner,
-PostgreSQL-schema och lokal containerkonfiguration. Anslagstavla,
-officerspresentationer, nyheter och ansökningsflöden är nästa steg.
+Portalen innehåller en startsida och en anonym anslagstavla med
+PostgreSQL-lagring. Officerspresentationer, nyheter och ansökningsflöden är
+framtida funktioner.

@@ -131,7 +131,7 @@ export async function POST(request: Request) {
   const ipAddress =
     forwardedFor?.split(",")[0]?.trim() ||
     request.headers.get("x-real-ip")?.trim();
-  const secret = process.env.AUTH_SECRET;
+  const secret = process.env.DATABASE_URL;
 
   if (!ipAddress || !secret) {
     return Response.json(
@@ -144,7 +144,7 @@ export async function POST(request: Request) {
   const now = new Date();
 
   const result = await prisma.$transaction(async (transaction) => {
-    await transaction.$queryRaw`SELECT pg_advisory_xact_lock(1868351330::bigint)`;
+    await transaction.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(1868351330::bigint)`;
 
     const activePosts = await transaction.bulletinPost.findMany({
       where: { position: { not: null } },

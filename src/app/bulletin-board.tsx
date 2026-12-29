@@ -91,7 +91,15 @@ export function BulletinBoard({
           ...(placement === "manual" ? { position: selectedPosition } : {}),
         }),
       });
-      const result: unknown = await response.json();
+      let result: unknown;
+      try {
+        result = await response.json();
+      } catch {
+        setMessage(
+          `Servern svarade med fel (${response.status}). Kontrollera serverns terminal.`,
+        );
+        return;
+      }
 
       if (!response.ok) {
         setMessage(getErrorMessage(result));
