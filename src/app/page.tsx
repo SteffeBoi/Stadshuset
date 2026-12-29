@@ -1,5 +1,7 @@
-import { auth, signIn, signOut } from "@/auth";
+import { prisma } from "@/lib/prisma";
+import { connection } from "next/server";
 import Link from "next/link";
+import { BulletinBoard } from "./bulletin-board";
 
 export const instant = false;
 
@@ -12,12 +14,12 @@ const services = [
   {
     title: "Kommunfullmäktige",
     description:
-      "Möt officerarna och lär känna personerna bakom guildens beslut.",
+      "Möt dina ledamöter och lär känna personerna bakom guildens beslut.",
   },
   {
     title: "Senaste nytt",
     description:
-      "Uppdateringar och nyheter från Stadshuset, publicerade av våra admins.",
+      "Uppdateringar och nyheter från Stadshuset, publicerade av våra publika tjänare.",
   },
   {
     title: "Jobba hos oss",
@@ -27,7 +29,12 @@ const services = [
 ];
 
 export default async function Home() {
-  const session = await auth();
+  await connection();
+  const posts = await prisma.bulletinPost.findMany({
+    orderBy: { createdAt: "desc" },
+    take: 50,
+    select: { id: true, body: true, createdAt: true },
+  });
 
   return (
     <>
@@ -42,29 +49,6 @@ export default async function Home() {
               <span className="brand-tagline">Azeroths kommunhus</span>
             </span>
           </Link>
-          {/*session?.user ? (
-            <form
-              action={async () => {
-                "use server";
-                await signOut({ redirectTo: "/" });
-              }}
-            >
-              <button className="header-action" type="submit">
-                Logga ut
-              </button>
-            </form>
-          ) : (
-            <form
-              action={async () => {
-                "use server";
-                await signIn("discord", { redirectTo: "/" });
-              }}
-            >
-              <button className="header-action" type="submit">
-                Logga in med Discord
-              </button>
-            </form>
-          )*/}
         </div>
       </header>
 
@@ -77,6 +61,13 @@ export default async function Home() {
             händer i guilden — från anslagstavlan till nästa stora äventyr.
           </p>
         </section>
+
+        <BulletinBoard
+          initialPosts={posts.map((post) => ({
+            ...post,
+            createdAt: post.createdAt.toISOString(),
+          }))}
+        />
 
         <section aria-labelledby="services-heading">
           <div className="section-heading">
@@ -93,10 +84,6 @@ export default async function Home() {
           </div>
         </section>
 
-        <p className="status-note">
-          <strong>Portalen byggs upp.</strong> Inloggning och grundstrukturen är
-          på plats. Fler funktioner öppnar snart.
-        </p>
       </main>
 
       <footer className="site-footer">

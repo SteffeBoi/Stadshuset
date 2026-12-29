@@ -62,3 +62,18 @@ model VerificationToken {
 
   @@unique([identifier, token])
 }
+
+model BulletinPost {
+  id        String   @id @default(cuid())
+  body      String   @db.VarChar(1000)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model AnonymousPostRateLimit {
+  ipHash        String   @id @db.Char(64)
+  nextAllowedAt DateTime
+
+  @@index([nextAllowedAt])
+}

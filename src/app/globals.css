@@ -184,6 +184,120 @@ a {
   font-size: 0.9rem;
 }
 
+.bulletin {
+  margin-top: 2.6rem;
+}
+
+.bulletin .section-heading {
+  display: block;
+}
+
+.bulletin .section-heading p {
+  margin-top: 0.45rem;
+}
+
+.bulletin-form {
+  padding: 1.4rem;
+  border: 1px solid #e0dbcf;
+  background: var(--paper);
+}
+
+.bulletin-form label {
+  display: block;
+  margin-bottom: 0.55rem;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.bulletin-form textarea {
+  display: block;
+  width: 100%;
+  min-height: 7rem;
+  resize: vertical;
+  padding: 0.8rem;
+  border: 1px solid #c9c4b8;
+  border-radius: 0.2rem;
+  background: white;
+  color: var(--foreground);
+  font: inherit;
+  line-height: 1.5;
+}
+
+.bulletin-form textarea:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+.bulletin-form-footer {
+  margin-top: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.bulletin-form-footer p,
+.bulletin-message {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.bulletin-form button {
+  flex: 0 0 auto;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--navy);
+  border-radius: 0.2rem;
+  background: var(--navy);
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.bulletin-form button:hover:not(:disabled) {
+  background: var(--navy-deep);
+}
+
+.bulletin-form button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.bulletin-message {
+  min-height: 1.3em;
+  margin-top: 0.6rem;
+}
+
+.bulletin-posts {
+  margin-top: 1rem;
+}
+
+.bulletin-post,
+.bulletin-empty {
+  margin: 0 0 0.75rem;
+  padding: 1.15rem 1.4rem;
+  border: 1px solid #e0dbcf;
+  background: var(--paper);
+}
+
+.bulletin-post-meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.bulletin-post-body {
+  margin: 0.65rem 0 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.bulletin-empty {
+  color: var(--muted);
+}
+
 .service-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -241,6 +355,15 @@ a {
 
   .brand-tagline {
     font-size: 0.62rem;
+  }
+
+  .bulletin-form-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .bulletin-form button {
+    width: 100%;
   }
 
   .service-grid {
