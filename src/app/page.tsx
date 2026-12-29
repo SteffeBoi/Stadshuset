@@ -63,7 +63,11 @@ export default async function Home() {
         </section>
 
         <BulletinBoard
-          initialPosts={posts.map((post) => ({
+          initialPosts={posts.map((post: {
+            id: string;
+            body: string;
+            createdAt: Date;
+          }) => ({
             ...post,
             createdAt: post.createdAt.toISOString(),
           }))}
