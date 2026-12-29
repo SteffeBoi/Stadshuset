@@ -3,7 +3,7 @@ import { isSameOrigin } from "@/lib/account-security";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 
-const MIN_PASSWORD_LENGTH = 12;
+const MIN_PASSWORD_LENGTH = 6;
 
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) {
@@ -25,10 +25,12 @@ export async function POST(request: Request) {
     payload === null ||
     !("currentPassword" in payload) ||
     !("newPassword" in payload) ||
+    !("confirmPassword" in payload) ||
     typeof payload.currentPassword !== "string" ||
-    typeof payload.newPassword !== "string"
+    typeof payload.newPassword !== "string" ||
+    typeof payload.confirmPassword !== "string"
   ) {
-    return Response.json({ error: "Fyll i båda lösenordsfälten." }, { status: 400 });
+    return Response.json({ error: "Fyll i alla lösenordsfält." }, { status: 400 });
   }
 
   if (
@@ -36,9 +38,12 @@ export async function POST(request: Request) {
     payload.newPassword.length > 128
   ) {
     return Response.json(
-      { error: "Det nya lösenordet måste vara 12–128 tecken." },
+      { error: "Det nya lösenordet måste vara 6–128 tecken." },
       { status: 400 },
     );
+  }
+  if (payload.newPassword !== payload.confirmPassword) {
+    return Response.json({ error: "Lösenorden matchar inte." }, { status: 400 });
   }
 
   const storedPassword = await prisma.user.findUniqueOrThrow({

@@ -7,8 +7,8 @@ const password = process.env.INITIAL_GOD_PASSWORD;
 if (!username || !/^[a-z0-9][a-z0-9_.-]{2,23}$/.test(username)) {
   throw new Error("Provide a valid INITIAL_GOD_USERNAME.");
 }
-if (!password || password.length < 12 || password.length > 128) {
-  throw new Error("INITIAL_GOD_PASSWORD must contain 12–128 characters.");
+if (!password || password.length < 6 || password.length > 128) {
+  throw new Error("INITIAL_GOD_PASSWORD must contain 6–128 characters.");
 }
 
 const prisma = new PrismaClient();

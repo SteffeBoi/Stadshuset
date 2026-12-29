@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { createSession } from "@/lib/session";
 
 const USERNAME_PATTERN = /^[a-z0-9][a-z0-9_.-]{2,23}$/;
-const MIN_PASSWORD_LENGTH = 12;
+const MIN_PASSWORD_LENGTH = 6;
 const MAX_PASSWORD_LENGTH = 128;
 
 export async function POST(request: Request) {
@@ -43,10 +43,12 @@ export async function POST(request: Request) {
     payload === null ||
     !("username" in payload) ||
     !("password" in payload) ||
+    !("confirmPassword" in payload) ||
     typeof payload.username !== "string" ||
-    typeof payload.password !== "string"
+    typeof payload.password !== "string" ||
+    typeof payload.confirmPassword !== "string"
   ) {
-    return Response.json({ error: "Fyll i användarnamn och lösenord." }, { status: 400 });
+    return Response.json({ error: "Fyll i alla fält." }, { status: 400 });
   }
 
   const username = payload.username.trim().toLowerCase();
@@ -59,9 +61,12 @@ export async function POST(request: Request) {
   }
   if (password.length < MIN_PASSWORD_LENGTH || password.length > MAX_PASSWORD_LENGTH) {
     return Response.json(
-      { error: "Lösenordet måste vara 12–128 tecken." },
+      { error: "Lösenordet måste vara 6–128 tecken." },
       { status: 400 },
     );
+  }
+  if (password !== payload.confirmPassword) {
+    return Response.json({ error: "Lösenorden matchar inte." }, { status: 400 });
   }
 
   try {

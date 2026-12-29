@@ -93,7 +93,7 @@ registreringen:
 
 1. Lägg till repository secret `GOD_BOOTSTRAP_PASSWORD` under
    **Settings → Secrets and variables → Actions**. Välj ett unikt lösenord
-   med minst 12 tecken.
+   med minst 6 tecken.
 2. Öppna **Actions → Create initial God account → Run workflow** och ange
    önskat användarnamn.
 3. Logga in med lösenordet från hemligheten. Kontot måste byta lösenord vid
