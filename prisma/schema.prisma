@@ -8,9 +8,28 @@ datasource db {
 }
 
 enum UserRole {
+  GOD
+  MAYOR
+  VICE_MAYOR
+  COMMONER
   MEMBER
   OFFICER
-  ADMIN
+}
+
+enum CharacterClass {
+  WARRIOR
+  PALADIN
+  HUNTER
+  ROGUE
+  PRIEST
+  SHAMAN
+  MAGE
+  WARLOCK
+  MONK
+  DRUID
+  DEMON_HUNTER
+  DEATH_KNIGHT
+  EVOKER
 }
 
 enum BulletinColor {
@@ -22,16 +41,27 @@ enum BulletinColor {
 }
 
 model User {
-  id            String    @id @default(cuid())
-  name          String?
-  email         String?   @unique
-  emailVerified DateTime?
-  image         String?
-  role          UserRole  @default(MEMBER)
-  accounts      Account[]
-  sessions      Session[]
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id                    String                   @id @default(cuid())
+  username              String                   @unique
+  displayName           String
+  displayNameKey        String                   @unique
+  passwordHash          String?
+  mustChangePassword    Boolean                  @default(false)
+  bio                   String?                  @db.Text
+  avatarData            Bytes?                   @db.ByteA
+  avatarContentType     String?                  @db.VarChar(32)
+  name                  String?
+  email                 String?                  @unique
+  emailVerified         DateTime?
+  image                 String?
+  role                  UserRole                 @default(COMMONER)
+  accounts              Account[]
+  sessions              Session[]
+  loginSessions         LoginSession[]
+  characters            Character[]
+  passwordResetRequest  PasswordResetRequest?
+  createdAt             DateTime                 @default(now())
+  updatedAt             DateTime                 @updatedAt
 }
 
 model Account {
@@ -69,6 +99,46 @@ model VerificationToken {
   expires    DateTime
 
   @@unique([identifier, token])
+}
+
+model LoginSession {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique @db.Char(64)
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Character {
+  id        String         @id @default(cuid())
+  userId    String
+  name      String         @db.VarChar(48)
+  class     CharacterClass
+  createdAt DateTime       @default(now())
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+  @@index([userId])
+}
+
+model PasswordResetRequest {
+  id          String    @id @default(cuid())
+  userId      String    @unique
+  requestedAt DateTime  @default(now())
+  resolvedAt  DateTime?
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([resolvedAt, requestedAt])
+}
+
+model AccountRateLimit {
+  keyHash         String   @id @db.Char(64)
+  windowStartedAt DateTime
+  attempts        Int
 }
 
 model BulletinPost {

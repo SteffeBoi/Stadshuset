@@ -20,6 +20,8 @@ ENV HOSTNAME=0.0.0.0
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
+COPY --from=builder /app/scripts ./scripts
+COPY --from=builder /app/src/lib/password.mjs ./src/lib/password.mjs
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]

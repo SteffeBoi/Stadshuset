@@ -86,6 +86,24 @@ jobs:
 nya versioner. Begränsa vem som får pusha till `main`: en self-hosted runner
 med Docker-åtkomst kan påverka hela servern.
 
+### Skapa det första Gud-kontot
+
+Det första Gud-kontot skapas en gång via GitHub Actions, inte genom den publika
+registreringen:
+
+1. Lägg till repository secret `GOD_BOOTSTRAP_PASSWORD` under
+   **Settings → Secrets and variables → Actions**. Välj ett unikt lösenord
+   med minst 12 tecken.
+2. Öppna **Actions → Create initial God account → Run workflow** och ange
+   önskat användarnamn.
+3. Logga in med lösenordet från hemligheten. Kontot måste byta lösenord vid
+   första inloggningen.
+4. Ta bort `GOD_BOOTSTRAP_PASSWORD` från GitHub efter att kontot skapats.
+
+Workflowen körs på samma self-hosted runner och deploy-katalog som exemplet
+ovan. Den avbryts om ett Gud-konto redan finns. Inget nytt värde behöver läggas
+till i serverns `.env`.
+
 ## Lokal utveckling utan appcontainern
 
 Det här utvecklingssättet kräver Node.js 22 eller senare och npm.
@@ -109,6 +127,6 @@ npm run dev
 
 ## Projektstatus
 
-Portalen innehåller en startsida och en anonym anslagstavla med
-PostgreSQL-lagring. Officerspresentationer, nyheter och ansökningsflöden är
-framtida funktioner.
+Portalen innehåller en startsida, en anonym anslagstavla med PostgreSQL-lagring
+och lokala konton med profiler, karaktärer, kommunranker och lösenordsåterställning.
+Kontona använder inte Discord eller e-postverifiering.

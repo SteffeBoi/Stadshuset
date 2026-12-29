@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { connection } from "next/server";
 import Link from "next/link";
+import { SiteHeader } from "./site-header";
 
 export const instant = false;
 
@@ -38,19 +39,7 @@ export default async function Home() {
 
   return (
     <>
-      <header className="site-header">
-        <div className="site-header-inner">
-          <Link className="brand" href="/" aria-label="Stadshuset startsida">
-            <span className="brand-mark" aria-hidden="true">
-              S
-            </span>
-            <span>
-              <span className="brand-name">Stadshuset</span>
-              <span className="brand-tagline">Azeroths kommunhus</span>
-            </span>
-          </Link>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main className="page-main">
         <section className="hero">

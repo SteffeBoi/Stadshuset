@@ -1,0 +1,36 @@
+name: Create initial God account
+
+on:
+  workflow_dispatch:
+    inputs:
+      username:
+        description: Initial account username
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-stadshuset
+  cancel-in-progress: false
+
+jobs:
+  bootstrap:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v6
+      - name: Create the initial account
+        env:
+          INITIAL_GOD_USERNAME: ${{ inputs.username }}
+          INITIAL_GOD_PASSWORD: ${{ secrets.GOD_BOOTSTRAP_PASSWORD }}
+        run: |
+          if [ -z "$INITIAL_GOD_PASSWORD" ]; then
+            echo "Add the GOD_BOOTSTRAP_PASSWORD repository secret first."
+            exit 1
+          fi
+          cd /var/www/websites/stadshuset
+          docker compose run --rm --build --no-deps \
+            -e INITIAL_GOD_USERNAME \
+            -e INITIAL_GOD_PASSWORD \
+            web node scripts/bootstrap-god.mjs

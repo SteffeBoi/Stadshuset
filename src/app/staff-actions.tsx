@@ -1,0 +1,134 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import type { UserRole } from "@prisma/client";
+import { canAssignRole, roleLabels, roleOrder } from "@/lib/roles";
+
+export function StaffActions({
+  actorRole,
+  target,
+}: {
+  actorRole: UserRole;
+  target: { id: string; username: string; displayName: string; role: UserRole };
+}) {
+  const router = useRouter();
+  const [role, setRole] = useState<UserRole | "">("");
+  const [message, setMessage] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+  const choices = roleOrder.filter(
+    (candidate) =>
+      candidate !== "GOD" &&
+      candidate !== target.role &&
+      canAssignRole(actorRole, target.role, candidate),
+  );
+
+  async function changeRole(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!role) return;
+    if (
+      actorRole === "GOD" &&
+      role === "MAYOR" &&
+      !window.confirm(`Utse ${target.displayName} till borgmästare?`)
+    ) {
+      return;
+    }
+
+    setIsSaving(true);
+    setMessage("");
+    try {
+      const response = await fetch(`/api/staff/${target.id}/role`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ role, confirmed: role === "MAYOR" }),
+      });
+      const result: unknown = await response.json();
+      if (!response.ok) {
+        setMessage(
+          typeof result === "object" &&
+            result !== null &&
+            "error" in result &&
+            typeof result.error === "string"
+            ? result.error
+            : "Rankändringen misslyckades.",
+        );
+        return;
+      }
+      router.refresh();
+    } catch {
+      setMessage("Kunde inte nå Stadshuset. Försök igen.");
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function deleteAccount() {
+    if (
+      !window.confirm(
+        `Ta bort kontot ${target.displayName} (@${target.username}) permanent?`,
+      )
+    ) {
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      const response = await fetch(`/api/staff/${target.id}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirmed: true }),
+      });
+      if (!response.ok) {
+        setMessage("Kontot kunde inte tas bort.");
+        return;
+      }
+      router.push("/min-sida/anstallda");
+      router.refresh();
+    } catch {
+      setMessage("Kunde inte nå Stadshuset. Försök igen.");
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  if (choices.length === 0 && actorRole !== "GOD") return null;
+
+  return (
+    <section className="profile-section staff-actions">
+      <h2>Kommunens befogenheter</h2>
+      {choices.length > 0 && (
+        <form className="staff-role-form" onSubmit={changeRole}>
+          <label htmlFor="staff-role">Ändra rank för {target.displayName}</label>
+          <select
+            id="staff-role"
+            onChange={(event) => setRole(event.target.value as UserRole | "")}
+            value={role}
+          >
+            <option value="">Välj rank...</option>
+            {choices.map((choice) => (
+              <option key={choice} value={choice}>
+                {roleLabels[choice]}
+              </option>
+            ))}
+          </select>
+          <button className="secondary-submit" disabled={isSaving || !role} type="submit">
+            Spara rank
+          </button>
+        </form>
+      )}
+      {actorRole === "GOD" && (
+        <button
+          className="danger-button"
+          disabled={isSaving}
+          onClick={() => void deleteAccount()}
+          type="button"
+        >
+          Ta bort konto
+        </button>
+      )}
+      <p className="account-form-message" aria-live="polite">
+        {message}
+      </p>
+    </section>
+  );
+}
