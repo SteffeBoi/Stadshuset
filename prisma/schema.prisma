@@ -13,6 +13,14 @@ enum UserRole {
   ADMIN
 }
 
+enum BulletinColor {
+  PINK
+  YELLOW
+  GREEN
+  BLUE
+  RED
+}
+
 model User {
   id            String    @id @default(cuid())
   name          String?
@@ -64,9 +72,11 @@ model VerificationToken {
 }
 
 model BulletinPost {
-  id        String   @id @default(cuid())
-  body      String   @db.VarChar(1000)
-  createdAt DateTime @default(now())
+  id        String        @id @default(cuid())
+  body      String        @db.VarChar(200)
+  color     BulletinColor @default(YELLOW)
+  position  Int?          @unique
+  createdAt DateTime      @default(now())
 
   @@index([createdAt])
 }

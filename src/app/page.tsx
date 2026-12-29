@@ -1,7 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { connection } from "next/server";
 import Link from "next/link";
-import { BulletinBoard } from "./bulletin-board";
 
 export const instant = false;
 
@@ -31,9 +30,10 @@ const services = [
 export default async function Home() {
   await connection();
   const posts = await prisma.bulletinPost.findMany({
+    where: { position: { not: null } },
     orderBy: { createdAt: "desc" },
-    take: 50,
-    select: { id: true, body: true, createdAt: true },
+    take: 3,
+    select: { id: true, body: true, color: true, createdAt: true },
   });
 
   return (
@@ -62,16 +62,49 @@ export default async function Home() {
           </p>
         </section>
 
-        <BulletinBoard
-          initialPosts={posts.map((post: {
-            id: string;
-            body: string;
-            createdAt: Date;
-          }) => ({
-            ...post,
-            createdAt: post.createdAt.toISOString(),
-          }))}
-        />
+        <section className="bulletin-preview" aria-labelledby="bulletin-heading">
+          <div className="bulletin-preview-heading">
+            <div>
+              <p className="eyebrow">Nytt på korktavlan</p>
+              <h2 id="bulletin-heading">Anslagstavlan</h2>
+            </div>
+            <Link className="bulletin-board-link" href="/anslagstavla">
+              Gå till anslagstavlan <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+          <div className="bulletin-preview-cork">
+            {posts.length === 0 ? (
+              <p className="bulletin-preview-empty">
+                Korktavlan är tom — bli den första att sätta upp en lapp!
+              </p>
+            ) : (
+              posts.map((post) => (
+                <article
+                  className={`bulletin-note bulletin-note--${post.color.toLowerCase()}`}
+                  key={post.id}
+                  title={`Publicerad ${new Intl.DateTimeFormat("sv-SE", {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                    timeZone: "Europe/Stockholm",
+                  }).format(post.createdAt)}`}
+                >
+                  <span className="bulletin-note-pin" aria-hidden="true" />
+                  <time
+                    className="bulletin-note-time"
+                    dateTime={post.createdAt.toISOString()}
+                  >
+                    {new Intl.DateTimeFormat("sv-SE", {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                      timeZone: "Europe/Stockholm",
+                    }).format(post.createdAt)}
+                  </time>
+                  <span className="bulletin-note-body">{post.body}</span>
+                </article>
+              ))
+            )}
+          </div>
+        </section>
 
         <section aria-labelledby="services-heading">
           <div className="section-heading">
@@ -87,7 +120,6 @@ export default async function Home() {
             ))}
           </div>
         </section>
-
       </main>
 
       <footer className="site-footer">

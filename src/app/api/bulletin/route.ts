@@ -1,29 +1,76 @@
-import { createHmac } from "node:crypto";
+import { createHmac, randomInt } from "node:crypto";
+import { BulletinColor } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
 const POST_COOLDOWN_MS = 60_000;
 const MAX_BODY_BYTES = 8_192;
-const MAX_POST_LENGTH = 1_000;
+const MAX_POST_LENGTH = 200;
+const BOARD_SIZE = 30;
+const COLORS = Object.values(BulletinColor);
+const PLACEMENTS = ["manual", "random"] as const;
+
+function isBulletinColor(value: unknown): value is BulletinColor {
+  return COLORS.some((color) => color === value);
+}
+
+function isPlacement(value: unknown): value is (typeof PLACEMENTS)[number] {
+  return PLACEMENTS.some((placement) => placement === value);
+}
 
 export async function POST(request: Request) {
-  const contentLength = Number(request.headers.get("content-length"));
-  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
-    return Response.json(
-      { error: "Förfrågan är för stor." },
-      { status: 413, headers: { "Cache-Control": "no-store" } },
-    );
-  }
-
-  if (!request.headers.get("content-type")?.startsWith("application/json")) {
+  if (
+    request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !==
+    "application/json"
+  ) {
     return Response.json(
       { error: "Ogiltigt format på inlägget." },
       { status: 415, headers: { "Cache-Control": "no-store" } },
     );
   }
 
+  const reader = request.body?.getReader();
+  if (!reader) {
+    return Response.json(
+      { error: "Inlägget kunde inte läsas." },
+      { status: 400, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_BODY_BYTES) {
+        await reader.cancel();
+        return Response.json(
+          { error: "Förfrågan är för stor." },
+          { status: 413, headers: { "Cache-Control": "no-store" } },
+        );
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return Response.json(
+      { error: "Inlägget kunde inte läsas." },
+      { status: 400, headers: { "Cache-Control": "no-store" } },
+    );
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
   let payload: unknown;
   try {
-    payload = await request.json();
+    payload = JSON.parse(new TextDecoder().decode(bytes));
   } catch {
     return Response.json(
       { error: "Inlägget kunde inte läsas." },
@@ -31,23 +78,53 @@ export async function POST(request: Request) {
     );
   }
 
-  if (typeof payload !== "object" || payload === null || !("body" in payload)) {
+  if (
+    typeof payload !== "object" ||
+    payload === null ||
+    !("body" in payload) ||
+    !("color" in payload) ||
+    !("placement" in payload)
+  ) {
     return Response.json(
-      { error: "Skriv ett inlägg innan du publicerar." },
+      { error: "Inlägget saknar text, färg eller placering." },
       { status: 400, headers: { "Cache-Control": "no-store" } },
     );
   }
 
-  const body = payload.body;
+  const { body, color, placement } = payload;
   if (
     typeof body !== "string" ||
     body.trim().length === 0 ||
     body.trim().length > MAX_POST_LENGTH
   ) {
     return Response.json(
-      { error: "Inlägget måste innehålla 1–1 000 tecken." },
+      { error: "Inlägget måste innehålla 1–200 tecken." },
       { status: 400, headers: { "Cache-Control": "no-store" } },
     );
+  }
+
+  if (!isBulletinColor(color) || !isPlacement(placement)) {
+    return Response.json(
+      { error: "Välj en giltig färg och placering." },
+      { status: 400, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  let requestedPosition: number | undefined;
+  if (placement === "manual") {
+    if (
+      !("position" in payload) ||
+      typeof payload.position !== "number" ||
+      !Number.isInteger(payload.position) ||
+      payload.position < 0 ||
+      payload.position >= BOARD_SIZE
+    ) {
+      return Response.json(
+        { error: "Välj en giltig plats på anslagstavlan." },
+        { status: 400, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+    requestedPosition = payload.position;
   }
 
   const forwardedFor = request.headers.get("x-forwarded-for");
@@ -67,6 +144,36 @@ export async function POST(request: Request) {
   const now = new Date();
 
   const result = await prisma.$transaction(async (transaction) => {
+    await transaction.$queryRaw`SELECT pg_advisory_xact_lock(1868351330::bigint)`;
+
+    const activePosts = await transaction.bulletinPost.findMany({
+      where: { position: { not: null } },
+      select: { position: true },
+    });
+    const occupiedPositions = new Set(
+      activePosts.flatMap((post) =>
+        post.position === null ? [] : [post.position],
+      ),
+    );
+    const isFull = occupiedPositions.size === BOARD_SIZE;
+    let position: number;
+
+    if (requestedPosition !== undefined) {
+      position = requestedPosition;
+      if (occupiedPositions.has(position) && !isFull) {
+        return { error: "Välj en ledig plats på anslagstavlan." as const };
+      }
+    } else {
+      const freePositions = Array.from(
+        { length: BOARD_SIZE },
+        (_, index) => index,
+      ).filter((index) => !occupiedPositions.has(index));
+      position =
+        freePositions.length > 0
+          ? freePositions[randomInt(freePositions.length)]
+          : randomInt(BOARD_SIZE);
+    }
+
     const allowed = await transaction.$queryRaw<{ ipHash: string }[]>`
       INSERT INTO "AnonymousPostRateLimit" ("ipHash", "nextAllowedAt")
       VALUES (${ipHash}, ${new Date(now.getTime() + POST_COOLDOWN_MS)})
@@ -89,9 +196,27 @@ export async function POST(request: Request) {
       };
     }
 
+    if (isFull) {
+      await transaction.bulletinPost.updateMany({
+        where: { position },
+        data: { position: null },
+      });
+    }
+
     const post = await transaction.bulletinPost.create({
-      data: { body: body.trim(), createdAt: now },
-      select: { id: true, body: true, createdAt: true },
+      data: {
+        body: body.trim(),
+        color,
+        position,
+        createdAt: now,
+      },
+      select: {
+        id: true,
+        body: true,
+        color: true,
+        position: true,
+        createdAt: true,
+      },
     });
 
     await transaction.anonymousPostRateLimit.deleteMany({
@@ -104,6 +229,13 @@ export async function POST(request: Request) {
 
     return { post };
   });
+
+  if ("error" in result) {
+    return Response.json(
+      { error: result.error },
+      { status: 409, headers: { "Cache-Control": "no-store" } },
+    );
+  }
 
   if ("retryAfter" in result) {
     return Response.json(
