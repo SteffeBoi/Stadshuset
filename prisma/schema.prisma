@@ -17,19 +17,15 @@ enum UserRole {
 }
 
 enum CharacterClass {
-  WARRIOR
-  PALADIN
-  HUNTER
-  ROGUE
-  PRIEST
-  SHAMAN
-  MAGE
-  WARLOCK
-  MONK
   DRUID
-  DEMON_HUNTER
-  DEATH_KNIGHT
-  EVOKER
+  HUNTER
+  MAGE
+  PALADIN
+  PRIEST
+  ROGUE
+  SHAMAN
+  WARLOCK
+  WARRIOR
 }
 
 enum BulletinColor {

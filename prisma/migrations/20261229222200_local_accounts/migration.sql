@@ -1,18 +1,14 @@
 -- CreateEnum
 CREATE TYPE "CharacterClass" AS ENUM (
-    'WARRIOR',
-    'PALADIN',
-    'HUNTER',
-    'ROGUE',
-    'PRIEST',
-    'SHAMAN',
-    'MAGE',
-    'WARLOCK',
-    'MONK',
     'DRUID',
-    'DEMON_HUNTER',
-    'DEATH_KNIGHT',
-    'EVOKER'
+    'HUNTER',
+    'MAGE',
+    'PALADIN',
+    'PRIEST',
+    'ROGUE',
+    'SHAMAN',
+    'WARLOCK',
+    'WARRIOR'
 );
 
 CREATE TYPE "NewUserRole" AS ENUM (

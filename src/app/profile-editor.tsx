@@ -5,19 +5,15 @@ import { useState } from "react";
 import type { CharacterClass } from "@prisma/client";
 
 const characterClasses: { value: CharacterClass; label: string }[] = [
-  { value: "WARRIOR", label: "Warrior" },
-  { value: "PALADIN", label: "Paladin" },
-  { value: "HUNTER", label: "Hunter" },
-  { value: "ROGUE", label: "Rogue" },
-  { value: "PRIEST", label: "Priest" },
-  { value: "SHAMAN", label: "Shaman" },
-  { value: "MAGE", label: "Mage" },
-  { value: "WARLOCK", label: "Warlock" },
-  { value: "MONK", label: "Monk" },
   { value: "DRUID", label: "Druid" },
-  { value: "DEMON_HUNTER", label: "Demon Hunter" },
-  { value: "DEATH_KNIGHT", label: "Death Knight" },
-  { value: "EVOKER", label: "Evoker" },
+  { value: "HUNTER", label: "Hunter" },
+  { value: "MAGE", label: "Mage" },
+  { value: "PALADIN", label: "Paladin" },
+  { value: "PRIEST", label: "Priest" },
+  { value: "ROGUE", label: "Rogue" },
+  { value: "SHAMAN", label: "Shaman" },
+  { value: "WARLOCK", label: "Warlock" },
+  { value: "WARRIOR", label: "Warrior" },
 ];
 
 type Character = { id: string; name: string; class: CharacterClass };
