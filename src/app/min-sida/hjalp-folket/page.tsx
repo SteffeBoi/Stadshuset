@@ -8,7 +8,7 @@ export const instant = false;
 export default async function HelpPeoplePage() {
   const currentUser = await getCurrentUser();
   if (!currentUser) redirect("/logga-in");
-  if (currentUser.role !== "GOD") redirect("/min-sida");
+  if (!currentUser.isAdmin) redirect("/min-sida");
 
   const requests = await prisma.passwordResetRequest.findMany({
     where: { resolvedAt: null },
@@ -23,7 +23,7 @@ export default async function HelpPeoplePage() {
   return (
     <>
       <div className="account-page-heading">
-        <p className="eyebrow">Gudstjänst</p>
+        <p className="eyebrow">Administratörsverktyg</p>
         <h1>Hjälp folket</h1>
         <p>Väntande lösenordsbegäranden i den ordning de kom in.</p>
       </div>

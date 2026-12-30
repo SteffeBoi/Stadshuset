@@ -16,7 +16,7 @@ export async function POST(
   if (!currentUser) {
     return Response.json({ error: "Logga in först." }, { status: 401 });
   }
-  if (currentUser.role !== "GOD" || currentUser.mustChangePassword) {
+  if (!currentUser.isAdmin || currentUser.mustChangePassword) {
     return Response.json({ error: "Du saknar behörighet." }, { status: 403 });
   }
 

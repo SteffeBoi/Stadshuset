@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { ProfileEditor } from "../profile-editor";
-import { MayorSuccession } from "../mayor-succession";
+import { ChairpersonSuccession } from "../chairperson-succession";
+import { AdminSetting } from "../staff-actions";
 import Link from "next/link";
 
 export const instant = false;
@@ -15,6 +16,7 @@ export default async function MyPage() {
     where: { id: currentUser.id },
     select: {
       username: true,
+      isAdmin: true,
       displayName: true,
       bio: true,
       avatarData: true,
@@ -28,11 +30,19 @@ export default async function MyPage() {
   if (!user) notFound();
 
   const candidates =
-    currentUser.role === "MAYOR"
+    currentUser.role === "CHAIRPERSON"
       ? await prisma.user.findMany({
           where: {
             id: { not: currentUser.id },
-            role: { in: ["VICE_MAYOR", "OFFICER", "MEMBER"] },
+            role: {
+              in: [
+                "VICE_CHAIRPERSON",
+                "COUNCIL_MEMBER",
+                "ALTERNATE",
+                "EMPLOYEE",
+                "CITIZEN",
+              ],
+            },
           },
           orderBy: { displayName: "asc" },
           select: { id: true, username: true, displayName: true },
@@ -56,11 +66,16 @@ export default async function MyPage() {
         displayName={user.displayName}
         username={user.username}
       />
+      <AdminSetting
+        canManage={false}
+        isAdmin={user.isAdmin}
+        userId={currentUser.id}
+      />
       <p className="account-password-link">
         <Link href="/byt-losenord">Byt lösenord</Link>
       </p>
-      {currentUser.role === "MAYOR" && (
-        <MayorSuccession candidates={candidates} />
+      {currentUser.role === "CHAIRPERSON" && (
+        <ChairpersonSuccession candidates={candidates} />
       )}
     </>
   );

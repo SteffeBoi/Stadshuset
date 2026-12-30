@@ -43,20 +43,19 @@ export async function PATCH(
     payload === null ||
     !("role" in payload) ||
     typeof payload.role !== "string" ||
-    !isUserRole(payload.role) ||
-    payload.role === "GOD"
+    !isUserRole(payload.role)
   ) {
     return Response.json({ error: "Välj en giltig rank." }, { status: 400 });
   }
 
   const newRole = payload.role;
   if (
-    actor.role === "GOD" &&
-    newRole === "MAYOR" &&
+    actor.isAdmin &&
+    newRole === "CHAIRPERSON" &&
     (!("confirmed" in payload) || payload.confirmed !== true)
   ) {
     return Response.json(
-      { error: "Bekräfta först att den nya borgmästaren ska utses." },
+      { error: "Bekräfta först att den nya ordföranden ska utses." },
       { status: 400 },
     );
   }
@@ -66,61 +65,55 @@ export async function PATCH(
       SELECT 1 FROM pg_advisory_xact_lock(1868351330::bigint)
     `;
 
+    const currentActor = await transaction.user.findUnique({
+      where: { id: actor.id },
+      select: { role: true, isAdmin: true, mustChangePassword: true },
+    });
+    if (!currentActor || currentActor.mustChangePassword) {
+      return { error: "Du saknar behörighet." as const, status: 403 };
+    }
+
     const target = await transaction.user.findUnique({
       where: { id: userId },
-      select: { id: true, role: true },
+      select: { id: true, role: true, isAdmin: true },
     });
     if (!target) return { error: "Kontot hittades inte." as const, status: 404 };
-    if (target.role === "GOD") {
-      return { error: "Gud-kontot kan inte ändras här." as const, status: 403 };
-    }
-    if (!canAssignRole(actor.role, target.role, newRole)) {
+    if (
+      !canAssignRole(
+        currentActor.role,
+        currentActor.isAdmin,
+        target.role,
+        target.isAdmin,
+        newRole,
+      )
+    ) {
       return {
         error: "Du saknar behörighet för den ändringen." as const,
         status: 403,
       };
     }
 
-    if (newRole === "MAYOR" && target.role === "COMMONER") {
-      return {
-        error: "Borgmästaren måste vara Medborgare eller högre.",
-        status: 409,
-      };
-    }
-    if (newRole === "VICE_MAYOR" && target.role === "COMMONER") {
-      return {
-        error: "Vice borgmästaren måste vara Medborgare eller högre.",
-        status: 409,
-      };
-    }
-    if (newRole === "OFFICER" && target.role === "COMMONER") {
-      return {
-        error: "Kontot måste först bli Medborgare.",
-        status: 409,
-      };
-    }
-
-    if (newRole === "VICE_MAYOR" && target.role !== "VICE_MAYOR") {
+    if (newRole === "VICE_CHAIRPERSON" && target.role !== "VICE_CHAIRPERSON") {
       const viceMayors = await transaction.user.count({
-        where: { role: "VICE_MAYOR" },
+        where: { role: "VICE_CHAIRPERSON" },
       });
       if (viceMayors >= 5) {
         return {
-          error: "Det finns redan fem vice borgmästare. Demotera en först.",
+          error: "Det finns redan fem vice ordförande. Demotera en först.",
           status: 409,
         };
       }
     }
 
-    if (newRole === "MAYOR") {
+    if (newRole === "CHAIRPERSON") {
       const currentMayor = await transaction.user.findFirst({
-        where: { role: "MAYOR" },
+        where: { role: "CHAIRPERSON" },
         select: { id: true },
       });
       if (currentMayor && currentMayor.id !== userId) {
         await transaction.user.update({
           where: { id: currentMayor.id },
-          data: { role: "OFFICER" },
+          data: { role: "COUNCIL_MEMBER" },
         });
       }
     }

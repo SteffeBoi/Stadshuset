@@ -1,51 +1,45 @@
 import type { UserRole } from "@prisma/client";
 
 export const roleLabels: Record<UserRole, string> = {
-  GOD: "Gud",
-  MAYOR: "Borgmästare",
-  VICE_MAYOR: "Vice borgmästare",
-  OFFICER: "Kommunalråd",
-  MEMBER: "Medborgare",
-  COMMONER: "Pöbel",
+  CHAIRPERSON: "Ordförande",
+  VICE_CHAIRPERSON: "Vice Ordförande",
+  COUNCIL_MEMBER: "Ledamot",
+  ALTERNATE: "Suppleant",
+  EMPLOYEE: "Kommunalt anställd",
+  CITIZEN: "Medborgare",
 };
 
 export const roleOrder: UserRole[] = [
-  "GOD",
-  "MAYOR",
-  "VICE_MAYOR",
-  "OFFICER",
-  "MEMBER",
-  "COMMONER",
+  "CHAIRPERSON",
+  "VICE_CHAIRPERSON",
+  "COUNCIL_MEMBER",
+  "ALTERNATE",
+  "EMPLOYEE",
+  "CITIZEN",
 ];
 
-function canManageRole(actorRole: UserRole, targetRole: UserRole) {
-  if (actorRole === "GOD") return targetRole !== "GOD";
-  if (actorRole === "MAYOR") {
-    return ["VICE_MAYOR", "OFFICER", "MEMBER", "COMMONER"].includes(targetRole);
-  }
-  if (actorRole === "VICE_MAYOR") {
-    return ["OFFICER", "MEMBER", "COMMONER"].includes(targetRole);
-  }
-  return actorRole === "OFFICER" && targetRole === "COMMONER";
+export function canViewStaffDirectory(role: UserRole, isAdmin: boolean) {
+  return (
+    isAdmin ||
+    ["CHAIRPERSON", "VICE_CHAIRPERSON", "COUNCIL_MEMBER"].includes(role)
+  );
 }
 
 export function canAssignRole(
   actorRole: UserRole,
+  actorIsAdmin: boolean,
   currentTargetRole: UserRole,
+  targetIsAdmin: boolean,
   newTargetRole: UserRole,
 ) {
-  if (newTargetRole === "GOD" || !canManageRole(actorRole, currentTargetRole)) {
+  if (actorIsAdmin) return true;
+  if (targetIsAdmin) return false;
+  if (!["CHAIRPERSON", "VICE_CHAIRPERSON", "COUNCIL_MEMBER"].includes(actorRole)) {
     return false;
   }
-  if (actorRole === "GOD") return true;
-  if (actorRole === "MAYOR") {
-    return ["VICE_MAYOR", "OFFICER", "MEMBER", "COMMONER"].includes(newTargetRole);
-  }
-  if (actorRole === "VICE_MAYOR") {
-    return ["OFFICER", "MEMBER", "COMMONER"].includes(newTargetRole);
-  }
-  return (
-    actorRole === "OFFICER" &&
-    ["MEMBER", "COMMONER"].includes(newTargetRole)
-  );
+
+  const actorRank = roleOrder.indexOf(actorRole);
+  const currentTargetRank = roleOrder.indexOf(currentTargetRole);
+  const newTargetRank = roleOrder.indexOf(newTargetRole);
+  return actorRank < currentTargetRank && actorRank < newTargetRank;
 }

@@ -1,4 +1,4 @@
-name: Create initial God account
+name: Create initial administrator account
 
 on:
   workflow_dispatch:
@@ -22,15 +22,15 @@ jobs:
       - uses: actions/checkout@v6
       - name: Create the initial account
         env:
-          INITIAL_GOD_USERNAME: ${{ inputs.username }}
-          INITIAL_GOD_PASSWORD: ${{ secrets.GOD_BOOTSTRAP_PASSWORD }}
+          INITIAL_ADMIN_USERNAME: ${{ inputs.username }}
+          INITIAL_ADMIN_PASSWORD: ${{ secrets.ADMIN_BOOTSTRAP_PASSWORD }}
         run: |
-          if [ -z "$INITIAL_GOD_PASSWORD" ]; then
-            echo "Add the GOD_BOOTSTRAP_PASSWORD repository secret first."
+          if [ -z "$INITIAL_ADMIN_PASSWORD" ]; then
+            echo "Add the ADMIN_BOOTSTRAP_PASSWORD repository secret first."
             exit 1
           fi
           cd /var/www/websites/stadshuset
           docker compose run --rm --build --no-deps \
-            -e INITIAL_GOD_USERNAME \
-            -e INITIAL_GOD_PASSWORD \
-            web node scripts/bootstrap-god.mjs
+            -e INITIAL_ADMIN_USERNAME \
+            -e INITIAL_ADMIN_PASSWORD \
+            web node scripts/bootstrap-admin.mjs

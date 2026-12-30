@@ -8,12 +8,12 @@ datasource db {
 }
 
 enum UserRole {
-  GOD
-  MAYOR
-  VICE_MAYOR
-  COMMONER
-  MEMBER
-  OFFICER
+  CHAIRPERSON
+  VICE_CHAIRPERSON
+  COUNCIL_MEMBER
+  ALTERNATE
+  EMPLOYEE
+  CITIZEN
 }
 
 enum CharacterClass {
@@ -41,6 +41,7 @@ model User {
   username              String                   @unique
   displayName           String
   displayNameKey        String                   @unique
+  isAdmin               Boolean                  @default(false)
   passwordHash          String?
   mustChangePassword    Boolean                  @default(false)
   bio                   String?                  @db.Text
@@ -50,7 +51,7 @@ model User {
   email                 String?                  @unique
   emailVerified         DateTime?
   image                 String?
-  role                  UserRole                 @default(COMMONER)
+  role                  UserRole                 @default(CITIZEN)
   accounts              Account[]
   sessions              Session[]
   loginSessions         LoginSession[]

@@ -9,8 +9,8 @@ export async function POST(request: Request) {
 
   const actor = await getCurrentUser();
   if (!actor) return Response.json({ error: "Logga in först." }, { status: 401 });
-  if (actor.role !== "MAYOR" || actor.mustChangePassword) {
-    return Response.json({ error: "Endast borgmästaren kan lämna posten." }, { status: 403 });
+  if (actor.role !== "CHAIRPERSON" || actor.mustChangePassword) {
+    return Response.json({ error: "Endast ordföranden kan lämna posten." }, { status: 403 });
   }
 
   let payload: unknown;
@@ -35,6 +35,17 @@ export async function POST(request: Request) {
       SELECT 1 FROM pg_advisory_xact_lock(1868351330::bigint)
     `;
 
+    const currentChairperson = await transaction.user.findUnique({
+      where: { id: actor.id },
+      select: { role: true, mustChangePassword: true },
+    });
+    if (
+      currentChairperson?.role !== "CHAIRPERSON" ||
+      currentChairperson.mustChangePassword
+    ) {
+      return { error: "Endast ordföranden kan lämna posten." as const };
+    }
+
     const successor = await transaction.user.findUnique({
       where: { id: successorId },
       select: { id: true, role: true },
@@ -42,17 +53,25 @@ export async function POST(request: Request) {
     if (!successor || successor.id === actor.id) {
       return { error: "Välj ett annat konto som efterträdare." as const };
     }
-    if (!["VICE_MAYOR", "OFFICER", "MEMBER"].includes(successor.role)) {
-      return { error: "Efterträdaren måste vara Medborgare eller högre." as const };
+    if (
+      ![
+        "VICE_CHAIRPERSON",
+        "COUNCIL_MEMBER",
+        "ALTERNATE",
+        "EMPLOYEE",
+        "CITIZEN",
+      ].includes(successor.role)
+    ) {
+      return { error: "Välj en giltig efterträdare." as const };
     }
 
     await transaction.user.update({
       where: { id: actor.id },
-      data: { role: "OFFICER" },
+      data: { role: "COUNCIL_MEMBER" },
     });
     await transaction.user.update({
       where: { id: successor.id },
-      data: { role: "MAYOR" },
+      data: { role: "CHAIRPERSON" },
     });
     return { ok: true as const };
   });

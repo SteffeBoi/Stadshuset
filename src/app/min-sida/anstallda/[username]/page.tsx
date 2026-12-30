@@ -1,9 +1,9 @@
 import { notFound, redirect } from "next/navigation";
 import Image from "next/image";
 import { getCurrentUser } from "@/lib/session";
-import { roleLabels } from "@/lib/roles";
+import { canViewStaffDirectory, roleLabels } from "@/lib/roles";
 import { prisma } from "@/lib/prisma";
-import { StaffActions } from "../../../staff-actions";
+import { AdminSetting, StaffActions } from "../../../staff-actions";
 
 export const instant = false;
 
@@ -12,6 +12,9 @@ export default async function StaffProfilePage({
 }: PageProps<"/min-sida/anstallda/[username]">) {
   const currentUser = await getCurrentUser();
   if (!currentUser) redirect("/logga-in");
+  if (!canViewStaffDirectory(currentUser.role, currentUser.isAdmin)) {
+    redirect("/min-sida");
+  }
   const { username } = await params;
   const profile = await prisma.user.findUnique({
     where: { username },
@@ -20,6 +23,7 @@ export default async function StaffProfilePage({
       username: true,
       displayName: true,
       role: true,
+      isAdmin: true,
       bio: true,
       avatarData: true,
       updatedAt: true,
@@ -76,17 +80,24 @@ export default async function StaffProfilePage({
           </ul>
         )}
       </section>
-      {currentUser.role !== "COMMONER" && (
+      <AdminSetting
+        canManage={currentUser.isAdmin}
+        isAdmin={profile.isAdmin}
+        userId={profile.id}
+      />
+      {currentUser.role !== "CITIZEN" || currentUser.isAdmin ? (
         <StaffActions
+          actorIsAdmin={currentUser.isAdmin}
           actorRole={currentUser.role}
           target={{
             id: profile.id,
             username: profile.username,
             displayName: profile.displayName,
             role: profile.role,
+            isAdmin: profile.isAdmin,
           }}
         />
-      )}
+      ) : null}
     </>
   );
 }

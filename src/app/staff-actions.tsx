@@ -5,12 +5,92 @@ import { useState } from "react";
 import type { UserRole } from "@prisma/client";
 import { canAssignRole, roleLabels, roleOrder } from "@/lib/roles";
 
+export function AdminSetting({
+  userId,
+  isAdmin: initialIsAdmin,
+  canManage,
+}: {
+  userId: string;
+  isAdmin: boolean;
+  canManage: boolean;
+}) {
+  const router = useRouter();
+  const [isAdmin, setIsAdmin] = useState(initialIsAdmin);
+  const [isSaving, setIsSaving] = useState(false);
+  const [message, setMessage] = useState("");
+
+  async function updateAdminSetting(enabled: boolean) {
+    if (
+      enabled &&
+      !window.confirm("Ge det här kontot administratörsbehörighet?")
+    ) {
+      return;
+    }
+
+    setIsSaving(true);
+    setMessage("");
+    try {
+      const response = await fetch(`/api/staff/${userId}/admin`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isAdmin: enabled }),
+      });
+      const result: unknown = await response.json();
+      if (!response.ok) {
+        setMessage(
+          typeof result === "object" &&
+            result !== null &&
+            "error" in result &&
+            typeof result.error === "string"
+            ? result.error
+            : "Inställningen kunde inte sparas.",
+        );
+        return;
+      }
+      setIsAdmin(enabled);
+      router.refresh();
+    } catch {
+      setMessage("Kunde inte nå Stadshuset. Försök igen.");
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  return (
+    <section className="profile-section">
+      <h2>Administratör</h2>
+      <label className="admin-setting">
+        <input
+          checked={isAdmin}
+          disabled={!canManage || isSaving}
+          onChange={(event) => void updateAdminSetting(event.target.checked)}
+          type="checkbox"
+        />
+        Administratör
+      </label>
+      {canManage && (
+        <p className="account-form-message" aria-live="polite">
+          {message}
+        </p>
+      )}
+    </section>
+  );
+}
+
 export function StaffActions({
+  actorIsAdmin,
   actorRole,
   target,
 }: {
+  actorIsAdmin: boolean;
   actorRole: UserRole;
-  target: { id: string; username: string; displayName: string; role: UserRole };
+  target: {
+    id: string;
+    username: string;
+    displayName: string;
+    role: UserRole;
+    isAdmin: boolean;
+  };
 }) {
   const router = useRouter();
   const [role, setRole] = useState<UserRole | "">("");
@@ -18,18 +98,17 @@ export function StaffActions({
   const [isSaving, setIsSaving] = useState(false);
   const choices = roleOrder.filter(
     (candidate) =>
-      candidate !== "GOD" &&
       candidate !== target.role &&
-      canAssignRole(actorRole, target.role, candidate),
+      canAssignRole(actorRole, actorIsAdmin, target.role, target.isAdmin, candidate),
   );
 
   async function changeRole(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!role) return;
     if (
-      actorRole === "GOD" &&
-      role === "MAYOR" &&
-      !window.confirm(`Utse ${target.displayName} till borgmästare?`)
+      actorIsAdmin &&
+      role === "CHAIRPERSON" &&
+      !window.confirm(`Utse ${target.displayName} till ordförande?`)
     ) {
       return;
     }
@@ -40,7 +119,7 @@ export function StaffActions({
       const response = await fetch(`/api/staff/${target.id}/role`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ role, confirmed: role === "MAYOR" }),
+        body: JSON.stringify({ role, confirmed: role === "CHAIRPERSON" }),
       });
       const result: unknown = await response.json();
       if (!response.ok) {
@@ -91,7 +170,7 @@ export function StaffActions({
     }
   }
 
-  if (choices.length === 0 && actorRole !== "GOD") return null;
+  if (choices.length === 0 && !actorIsAdmin) return null;
 
   return (
     <section className="profile-section staff-actions">
@@ -116,7 +195,7 @@ export function StaffActions({
           </button>
         </form>
       )}
-      {actorRole === "GOD" && (
+      {actorIsAdmin && !target.isAdmin && (
         <button
           className="danger-button"
           disabled={isSaving}

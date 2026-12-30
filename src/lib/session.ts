@@ -11,6 +11,7 @@ const userSelect = {
   username: true,
   displayName: true,
   role: true,
+  isAdmin: true,
   mustChangePassword: true,
 } as const;
 
@@ -19,6 +20,7 @@ export type CurrentUser = {
   username: string;
   displayName: string;
   role: UserRole;
+  isAdmin: boolean;
   mustChangePassword: boolean;
 };
 

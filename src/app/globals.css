@@ -913,6 +913,20 @@ button.bulletin-note {
   font-weight: 400;
 }
 
+.admin-setting {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.admin-setting input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--navy);
+}
+
 .profile-bio {
   margin: 0;
   line-height: 1.65;

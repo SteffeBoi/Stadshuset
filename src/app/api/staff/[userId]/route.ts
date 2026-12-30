@@ -12,7 +12,7 @@ export async function DELETE(
 
   const actor = await getCurrentUser();
   if (!actor) return Response.json({ error: "Logga in först." }, { status: 401 });
-  if (actor.role !== "GOD" || actor.mustChangePassword) {
+  if (!actor.isAdmin || actor.mustChangePassword) {
     return Response.json({ error: "Du saknar behörighet." }, { status: 403 });
   }
 
@@ -34,25 +34,41 @@ export async function DELETE(
   const { userId } = await params;
   if (userId === actor.id) {
     return Response.json(
-      { error: "Du kan inte ta bort ditt eget Gud-konto." },
+      { error: "Du kan inte ta bort ditt eget konto." },
       { status: 409 },
     );
   }
 
-  const target = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { role: true },
+  const outcome = await prisma.$transaction(async (transaction) => {
+    await transaction.$queryRaw`
+      SELECT 1 FROM pg_advisory_xact_lock(1868351330::bigint)
+    `;
+
+    const currentActor = await transaction.user.findUnique({
+      where: { id: actor.id },
+      select: { isAdmin: true, mustChangePassword: true },
+    });
+    if (!currentActor?.isAdmin || currentActor.mustChangePassword) {
+      return { error: "Du saknar behörighet." as const, status: 403 };
+    }
+
+    const target = await transaction.user.findUnique({
+      where: { id: userId },
+      select: { isAdmin: true },
+    });
+    if (!target) return { error: "Kontot hittades inte." as const, status: 404 };
+    if (target.isAdmin) {
+      return {
+        error: "Ta bort administratörsbehörigheten innan kontot tas bort." as const,
+        status: 409,
+      };
+    }
+
+    await transaction.user.delete({ where: { id: userId } });
+    return { ok: true as const };
   });
-  if (!target) {
-    return Response.json({ error: "Kontot hittades inte." }, { status: 404 });
+  if ("error" in outcome) {
+    return Response.json({ error: outcome.error }, { status: outcome.status });
   }
-  if (target.role === "GOD") {
-    return Response.json(
-      { error: "Det enda Gud-kontot kan inte tas bort." },
-      { status: 409 },
-    );
-  }
-
-  await prisma.user.delete({ where: { id: userId } });
   return Response.json({ ok: true, redirectTo: "/min-sida/anstallda" });
 }

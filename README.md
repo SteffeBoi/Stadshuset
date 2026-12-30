@@ -86,23 +86,24 @@ jobs:
 nya versioner. Begränsa vem som får pusha till `main`: en self-hosted runner
 med Docker-åtkomst kan påverka hela servern.
 
-### Skapa det första Gud-kontot
+### Skapa det första administratörskontot
 
-Det första Gud-kontot skapas en gång via GitHub Actions, inte genom den publika
-registreringen:
+Det första administratörskontot skapas en gång via GitHub Actions, inte genom
+den publika registreringen:
 
-1. Lägg till repository secret `GOD_BOOTSTRAP_PASSWORD` under
+1. Lägg till repository secret `ADMIN_BOOTSTRAP_PASSWORD` under
    **Settings → Secrets and variables → Actions**. Välj ett unikt lösenord
    med minst 6 tecken.
-2. Öppna **Actions → Create initial God account → Run workflow** och ange
-   önskat användarnamn.
-3. Logga in med lösenordet från hemligheten. Kontot måste byta lösenord vid
-   första inloggningen.
-4. Ta bort `GOD_BOOTSTRAP_PASSWORD` från GitHub efter att kontot skapats.
+2. Öppna **Actions → Create initial administrator account → Run workflow** och
+   ange önskat användarnamn.
+3. Kontot skapas som Kommunalt anställd med inställningen Administratör.
+   Logga in med lösenordet från hemligheten och byt lösenord vid första
+   inloggningen.
+4. Ta bort `ADMIN_BOOTSTRAP_PASSWORD` från GitHub efter att kontot skapats.
 
 Workflowen körs på samma self-hosted runner och deploy-katalog som exemplet
-ovan. Den avbryts om ett Gud-konto redan finns. Inget nytt värde behöver läggas
-till i serverns `.env`.
+ovan. Den avbryts om en administratör redan finns. Inget nytt värde behöver
+läggas till i serverns `.env`.
 
 ## Lokal utveckling utan appcontainern
 
@@ -129,4 +130,7 @@ npm run dev
 
 Portalen innehåller en startsida, en anonym anslagstavla med PostgreSQL-lagring
 och lokala konton med profiler, karaktärer, kommunranker och lösenordsåterställning.
-Kontona använder inte Discord eller e-postverifiering.
+Rankerna är Ordförande, Vice Ordförande, Ledamot, Suppleant, Kommunalt anställd
+och Medborgare. Administratör är en separat profilinställning som befintliga
+administratörer kan ge till andra. Kontona använder inte Discord eller
+e-postverifiering.

@@ -1,13 +1,17 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
-import { roleLabels, roleOrder } from "@/lib/roles";
+import { canViewStaffDirectory, roleLabels, roleOrder } from "@/lib/roles";
 import { prisma } from "@/lib/prisma";
 
 export const instant = false;
 
 export default async function StaffPage() {
   const currentUser = await getCurrentUser();
-  if (!currentUser) return null;
+  if (!currentUser) redirect("/logga-in");
+  if (!canViewStaffDirectory(currentUser.role, currentUser.isAdmin)) {
+    redirect("/min-sida");
+  }
 
   const users = await prisma.user.findMany({
     orderBy: { displayName: "asc" },
@@ -30,8 +34,8 @@ export default async function StaffPage() {
     <>
       <div className="account-page-heading">
         <p className="eyebrow">Stadshusets konton</p>
-        <h1>Anställda</h1>
-        <p>Alla registrerade konton och deras plats i kommunen.</p>
+        <h1>Folkbokföring</h1>
+        <p>Registrerade konton och deras plats i kommunen.</p>
       </div>
       <div className="staff-list">
         {users.map((user) => {

@@ -1,0 +1,43 @@
+BEGIN;
+
+ALTER TABLE "User"
+ADD COLUMN "isAdmin" BOOLEAN NOT NULL DEFAULT false;
+
+UPDATE "User"
+SET "isAdmin" = true
+WHERE "role" = 'GOD';
+
+DROP INDEX "User_god_role_key";
+DROP INDEX "User_mayor_role_key";
+
+CREATE TYPE "NewUserRole" AS ENUM (
+    'CHAIRPERSON',
+    'VICE_CHAIRPERSON',
+    'COUNCIL_MEMBER',
+    'ALTERNATE',
+    'EMPLOYEE',
+    'CITIZEN'
+);
+
+ALTER TABLE "User" ALTER COLUMN "role" DROP DEFAULT;
+ALTER TABLE "User"
+ALTER COLUMN "role" TYPE "NewUserRole"
+USING (
+    CASE "role"::TEXT
+        WHEN 'GOD' THEN 'EMPLOYEE'
+        WHEN 'MAYOR' THEN 'CHAIRPERSON'
+        WHEN 'VICE_MAYOR' THEN 'VICE_CHAIRPERSON'
+        WHEN 'OFFICER' THEN 'COUNCIL_MEMBER'
+        WHEN 'MEMBER' THEN 'EMPLOYEE'
+        WHEN 'COMMONER' THEN 'CITIZEN'
+    END
+)::"NewUserRole";
+ALTER TABLE "User" ALTER COLUMN "role" SET DEFAULT 'CITIZEN';
+DROP TYPE "UserRole";
+ALTER TYPE "NewUserRole" RENAME TO "UserRole";
+
+CREATE UNIQUE INDEX "User_chairperson_role_key"
+ON "User"("role")
+WHERE "role" = 'CHAIRPERSON';
+
+COMMIT;

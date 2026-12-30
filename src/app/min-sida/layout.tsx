@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
 import { SiteHeader } from "../site-header";
-import { roleLabels } from "@/lib/roles";
+import { canViewStaffDirectory, roleLabels } from "@/lib/roles";
 import { prisma } from "@/lib/prisma";
 
 export const instant = false;
@@ -14,7 +14,7 @@ export default async function AccountLayout({
   if (!user) redirect("/logga-in");
   if (user.mustChangePassword) redirect("/byt-losenord");
   const pendingResetCount =
-    user.role === "GOD"
+    user.isAdmin
       ? await prisma.passwordResetRequest.count({ where: { resolvedAt: null } })
       : 0;
 
@@ -29,8 +29,10 @@ export default async function AccountLayout({
           </div>
           <nav className="account-sidebar-nav">
             <Link href="/min-sida">Profil</Link>
-            <Link href="/min-sida/anstallda">Anställda</Link>
-            {user.role === "GOD" && (
+            {canViewStaffDirectory(user.role, user.isAdmin) && (
+              <Link href="/min-sida/anstallda">Folkbokföring</Link>
+            )}
+            {user.isAdmin && (
               <Link href="/min-sida/hjalp-folket">
                 Hjälp folket
                 {pendingResetCount > 0 && (

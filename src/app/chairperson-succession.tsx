@@ -5,7 +5,7 @@ import { useState } from "react";
 
 type Candidate = { id: string; displayName: string; username: string };
 
-export function MayorSuccession({ candidates }: { candidates: Candidate[] }) {
+export function ChairpersonSuccession({ candidates }: { candidates: Candidate[] }) {
   const router = useRouter();
   const [successorId, setSuccessorId] = useState("");
   const [message, setMessage] = useState("");
@@ -17,7 +17,7 @@ export function MayorSuccession({ candidates }: { candidates: Candidate[] }) {
     if (
       !successor ||
       !window.confirm(
-        `Lämna borgmästarposten och utse ${successor.displayName} till ny borgmästare?`,
+        `Lämna ordförandeposten och utse ${successor.displayName} till ny ordförande?`,
       )
     ) {
       return;
@@ -26,7 +26,7 @@ export function MayorSuccession({ candidates }: { candidates: Candidate[] }) {
     setIsSubmitting(true);
     setMessage("");
     try {
-      const response = await fetch("/api/staff/resign-mayor", {
+      const response = await fetch("/api/staff/resign-chairperson", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ successorId }),
@@ -54,18 +54,18 @@ export function MayorSuccession({ candidates }: { candidates: Candidate[] }) {
 
   return (
     <section className="profile-section">
-      <h2>Lämna borgmästarposten</h2>
+      <h2>Lämna ordförandeposten</h2>
       <p>
         Du måste utse en efterträdare innan du kan lämna posten. Överlämningen
         sker direkt.
       </p>
       {candidates.length === 0 ? (
         <p className="profile-muted">
-          Det finns inga Medborgare att utse. En Pöbel behöver först bli Medborgare.
+          Det finns inga möjliga efterträdare. En Medborgare behöver först bli Kommunalt anställd.
         </p>
       ) : (
         <form className="staff-role-form" onSubmit={resign}>
-          <label htmlFor="mayor-successor">Ny borgmästare</label>
+          <label htmlFor="mayor-successor">Ny ordförande</label>
           <select
             id="mayor-successor"
             onChange={(event) => setSuccessorId(event.target.value)}

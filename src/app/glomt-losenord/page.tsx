@@ -13,7 +13,7 @@ export default function ForgotPasswordPage() {
           <p className="eyebrow">Behöver du hjälp?</p>
           <h1>Glömt lösenord</h1>
           <p className="auth-intro">
-            Ange ditt användarnamn så får Gud en begäran i Stadshuset. Kontakta
+            Ange ditt användarnamn så får en administratör en begäran i Stadshuset. Kontakta
             Carl för att få det nya lösenordet.
           </p>
           <ForgotPasswordForm />

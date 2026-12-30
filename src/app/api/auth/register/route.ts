@@ -76,7 +76,7 @@ export async function POST(request: Request) {
         displayName: username,
         displayNameKey: username,
         passwordHash: await hashPassword(password),
-        role: "COMMONER",
+        role: "CITIZEN",
       },
       select: { id: true },
     });
