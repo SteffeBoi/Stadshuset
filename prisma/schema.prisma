@@ -57,6 +57,7 @@ model User {
   loginSessions         LoginSession[]
   characters            Character[]
   passwordResetRequest  PasswordResetRequest?
+  notifications         Notification[]
   createdAt             DateTime                 @default(now())
   updatedAt             DateTime                 @updatedAt
 }
@@ -130,6 +131,20 @@ model PasswordResetRequest {
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([resolvedAt, requestedAt])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  type      String    @db.VarChar(48)
+  title     String    @db.VarChar(120)
+  href      String    @db.VarChar(255)
+  sourceKey String?   @unique @db.VarChar(200)
+  createdAt DateTime  @default(now())
+  readAt    DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
 }
 
 model AccountRateLimit {

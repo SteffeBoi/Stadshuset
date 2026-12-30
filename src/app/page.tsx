@@ -7,24 +7,28 @@ export const instant = false;
 
 const services = [
   {
-    title: "Anslagstavlan",
-    description:
-      "En plats för guildens röster, med möjlighet att skriva anonymt.",
-  },
-  {
     title: "Kommunfullmäktige",
     description:
       "Möt dina ledamöter och lär känna personerna bakom guildens beslut.",
-  },
-  {
-    title: "Senaste nytt",
-    description:
-      "Uppdateringar och nyheter från Stadshuset, publicerade av våra publika tjänare.",
+    href: "/kommunfullmaktige",
   },
   {
     title: "Jobba hos oss",
     description:
       "Ny i gemenskapen? Skicka in en ansökan och bli en del av Stadshuset.",
+    href: "/ansok",
+  },
+  {
+    title: "Anslagstavlan",
+    description:
+      "En plats för guildens röster, med möjlighet att skriva anonymt.",
+    href: "/anslagstavla",
+  },
+  {
+    title: "Senaste nytt",
+    description:
+      "Uppdateringar och nyheter från Stadshuset, publicerade av våra publika tjänare.",
+    href: "/nyheter",
   },
 ];
 
@@ -102,10 +106,10 @@ export default async function Home() {
           </div>
           <div className="service-grid">
             {services.map((service) => (
-              <article className="service-card" key={service.title}>
+              <Link className="service-card" href={service.href} key={service.title}>
                 <h3>{service.title}</h3>
                 <p>{service.description}</p>
-              </article>
+              </Link>
             ))}
           </div>
         </section>

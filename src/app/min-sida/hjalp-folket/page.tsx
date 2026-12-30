@@ -25,14 +25,17 @@ export default async function HelpPeoplePage() {
       <div className="account-page-heading">
         <p className="eyebrow">Administratörsverktyg</p>
         <h1>Hjälp folket</h1>
-        <p>Väntande lösenordsbegäranden i den ordning de kom in.</p>
+        <p>Här samlas ärenden och uppgifter som behöver administratörens hjälp.</p>
       </div>
-      <PasswordResetQueue
-        initialRequests={requests.map((request) => ({
-          ...request,
-          requestedAt: request.requestedAt.toISOString(),
-        }))}
-      />
+      <section className="profile-section">
+        <h2>Lösenordsbegäranden</h2>
+        <PasswordResetQueue
+          initialRequests={requests.map((request) => ({
+            ...request,
+            requestedAt: request.requestedAt.toISOString(),
+          }))}
+        />
+      </section>
     </>
   );
 }

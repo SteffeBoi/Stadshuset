@@ -1,4 +1,5 @@
 import { isSameOrigin } from "@/lib/account-security";
+import { notifyAdminsOfPasswordReset } from "@/lib/notifications";
 import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 
@@ -73,6 +74,20 @@ export async function PATCH(
       where: { id: target.id },
       data: { isAdmin: requestedIsAdmin },
     });
+    if (requestedIsAdmin && !target.isAdmin) {
+      const pendingRequests = await transaction.passwordResetRequest.findMany({
+        where: { resolvedAt: null },
+        select: { id: true, requestedAt: true },
+      });
+      for (const resetRequest of pendingRequests) {
+        await notifyAdminsOfPasswordReset(transaction, resetRequest);
+      }
+    } else if (!requestedIsAdmin && target.isAdmin) {
+      await transaction.notification.updateMany({
+        where: { userId: target.id, type: "PASSWORD_RESET", readAt: null },
+        data: { readAt: new Date() },
+      });
+    }
     return { ok: true as const };
   });
 

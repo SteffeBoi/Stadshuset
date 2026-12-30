@@ -112,6 +112,81 @@ a {
   color: var(--navy-deep);
 }
 
+.notification-menu {
+  position: relative;
+}
+
+.notification-menu-button {
+  gap: 0.45rem;
+}
+
+.notification-count {
+  min-width: 1.2rem;
+  height: 1.2rem;
+  padding: 0 0.25rem;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #b54137;
+  color: white;
+  font-size: 0.7rem;
+  font-weight: 700;
+  box-shadow: 0 0 0.55rem rgb(239 87 79 / 80%);
+}
+
+.notification-menu-panel {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.55rem);
+  right: 0;
+  width: min(22rem, calc(100vw - 2rem));
+  padding: 1rem;
+  border: 1px solid #d6c6a5;
+  background: var(--paper);
+  color: var(--foreground);
+  text-align: left;
+  box-shadow: 0 10px 24px rgb(22 32 42 / 20%);
+}
+
+.notification-menu-panel h2 {
+  margin: 0 0 0.6rem;
+  color: var(--navy-deep);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.2rem;
+  font-weight: 400;
+}
+
+.notification-menu-panel > p,
+.notification-menu-panel li time {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.notification-menu-panel ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notification-menu-panel li {
+  padding: 0.6rem 0;
+  border-top: 1px solid #e9e3d8;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.notification-menu-panel li a {
+  color: var(--navy);
+  font-weight: 700;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 0.2em;
+}
+
+.notification-menu-panel .notification-menu-message {
+  margin-bottom: 0;
+  color: #9c3d35;
+}
+
 .header-account-nav {
   display: flex;
   align-items: center;
@@ -631,6 +706,20 @@ button.bulletin-note {
   border: 1px solid #e0dbcf;
   border-left: 3px solid var(--gold);
   background: var(--paper);
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.service-card:hover {
+  border-color: var(--gold);
+  background: #fffdf6;
+}
+
+.service-card:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 3px;
 }
 
 .service-card h3 {
