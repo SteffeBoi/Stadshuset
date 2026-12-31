@@ -1,4 +1,5 @@
 import { isSameOrigin } from "@/lib/account-security";
+import { canActAsChairperson } from "@/lib/roles";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 
@@ -9,8 +10,11 @@ export async function POST(request: Request) {
 
   const actor = await getCurrentUser();
   if (!actor) return Response.json({ error: "Logga in först." }, { status: 401 });
-  if (actor.role !== "CHAIRPERSON" || actor.mustChangePassword) {
-    return Response.json({ error: "Endast ordföranden kan lämna posten." }, { status: 403 });
+  if (!canActAsChairperson(actor.role, actor.isAdmin) || actor.mustChangePassword) {
+    return Response.json(
+      { error: "Du saknar behörighet att överlämna ordförandeposten." },
+      { status: 403 },
+    );
   }
 
   let payload: unknown;
@@ -37,13 +41,16 @@ export async function POST(request: Request) {
 
     const currentChairperson = await transaction.user.findUnique({
       where: { id: actor.id },
-      select: { role: true, mustChangePassword: true },
+      select: { role: true, isAdmin: true, mustChangePassword: true },
     });
     if (
-      currentChairperson?.role !== "CHAIRPERSON" ||
+      !currentChairperson ||
+      !canActAsChairperson(currentChairperson.role, currentChairperson.isAdmin) ||
       currentChairperson.mustChangePassword
     ) {
-      return { error: "Endast ordföranden kan lämna posten." as const };
+      return {
+        error: "Du saknar behörighet att överlämna ordförandeposten." as const,
+      };
     }
 
     const successor = await transaction.user.findUnique({
@@ -65,10 +72,12 @@ export async function POST(request: Request) {
       return { error: "Välj en giltig efterträdare." as const };
     }
 
-    await transaction.user.update({
-      where: { id: actor.id },
-      data: { role: "COUNCIL_MEMBER" },
-    });
+    if (currentChairperson.role === "CHAIRPERSON") {
+      await transaction.user.update({
+        where: { id: actor.id },
+        data: { role: "COUNCIL_MEMBER" },
+      });
+    }
     await transaction.user.update({
       where: { id: successor.id },
       data: { role: "CHAIRPERSON" },

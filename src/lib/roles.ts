@@ -18,6 +18,14 @@ export const roleOrder: UserRole[] = [
   "CITIZEN",
 ];
 
+export function canActAsChairperson(role: UserRole, isAdmin: boolean) {
+  return isAdmin || role === "CHAIRPERSON";
+}
+
+export function canPublishNews(role: UserRole, isAdmin: boolean) {
+  return isAdmin || ["CHAIRPERSON", "VICE_CHAIRPERSON"].includes(role);
+}
+
 export function canViewStaffDirectory(role: UserRole, isAdmin: boolean) {
   return (
     isAdmin ||

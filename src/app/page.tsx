@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { connection } from "next/server";
+import Image from "next/image";
 import Link from "next/link";
 import { SiteHeader } from "./site-header";
 
@@ -34,12 +35,32 @@ const services = [
 
 export default async function Home() {
   await connection();
-  const posts = await prisma.bulletinPost.findMany({
-    where: { position: { not: null } },
-    orderBy: { createdAt: "desc" },
-    take: 3,
-    select: { id: true, body: true, color: true, createdAt: true },
-  });
+  const [posts, newsArticles] = await Promise.all([
+    prisma.bulletinPost.findMany({
+      where: { position: { not: null } },
+      orderBy: { createdAt: "desc" },
+      take: 3,
+      select: { id: true, body: true, color: true, createdAt: true },
+    }),
+    prisma.newsArticle.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 2,
+      select: {
+        id: true,
+        title: true,
+        excerpt: true,
+        authorName: true,
+        createdAt: true,
+        coverImage: { select: { id: true, altText: true } },
+      },
+    }),
+  ]);
+
+  const formatNewsDate = (date: Date) =>
+    new Intl.DateTimeFormat("sv-SE", {
+      dateStyle: "medium",
+      timeZone: "Europe/Stockholm",
+    }).format(date);
 
   return (
     <>
@@ -97,6 +118,60 @@ export default async function Home() {
               ))
             )}
           </div>
+        </section>
+
+        <section className="news-preview" aria-labelledby="news-heading">
+          <div className="news-preview-heading">
+            <div>
+              <p className="eyebrow">Det senaste från Stadshuset</p>
+              <h2 id="news-heading">Senaste nytt</h2>
+            </div>
+            <Link className="news-preview-link" href="/nyheter">
+              Alla nyheter <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+
+          {newsArticles.length === 0 ? (
+            <p className="news-preview-empty">
+              Det finns inga nyheter publicerade ännu.
+            </p>
+          ) : (
+            <div className="news-preview-grid">
+              {newsArticles.map((article) => (
+                <Link
+                  className="news-preview-card"
+                  href={`/nyheter/${encodeURIComponent(article.id)}`}
+                  key={article.id}
+                >
+                  {article.coverImage ? (
+                    <Image
+                      alt={article.coverImage.altText}
+                      className="news-preview-image"
+                      height={360}
+                      src={`/api/news/images/${article.coverImage.id}`}
+                      unoptimized
+                      width={640}
+                    />
+                  ) : (
+                    <div className="news-preview-image-placeholder" aria-hidden="true">
+                      S
+                    </div>
+                  )}
+                  <div className="news-preview-card-content">
+                    <p className="news-preview-meta">
+                      <time dateTime={article.createdAt.toISOString()}>
+                        {formatNewsDate(article.createdAt)}
+                      </time>
+                      <span aria-hidden="true"> · </span>
+                      <span>{article.authorName}</span>
+                    </p>
+                    <h3>{article.title}</h3>
+                    <p>{article.excerpt}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
         </section>
 
         <section aria-labelledby="services-heading">

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { ProfileEditor } from "../profile-editor";
 import { ChairpersonSuccession } from "../chairperson-succession";
 import { AdminSetting } from "../staff-actions";
+import { canActAsChairperson } from "@/lib/roles";
 import Link from "next/link";
 
 export const instant = false;
@@ -29,8 +30,12 @@ export default async function MyPage() {
   });
   if (!user) notFound();
 
+  const canManageSuccession = canActAsChairperson(
+    currentUser.role,
+    currentUser.isAdmin,
+  );
   const candidates =
-    currentUser.role === "CHAIRPERSON"
+    canManageSuccession
       ? await prisma.user.findMany({
           where: {
             id: { not: currentUser.id },
@@ -74,7 +79,7 @@ export default async function MyPage() {
       <p className="account-password-link">
         <Link href="/byt-losenord">Byt lösenord</Link>
       </p>
-      {currentUser.role === "CHAIRPERSON" && (
+      {canManageSuccession && (
         <ChairpersonSuccession candidates={candidates} />
       )}
     </>
