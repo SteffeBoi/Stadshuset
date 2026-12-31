@@ -37,29 +37,29 @@ enum BulletinColor {
 }
 
 model User {
-  id                    String                   @id @default(cuid())
-  username              String                   @unique
-  displayName           String
-  displayNameKey        String                   @unique
-  isAdmin               Boolean                  @default(false)
-  passwordHash          String?
-  mustChangePassword    Boolean                  @default(false)
-  bio                   String?                  @db.Text
-  avatarData            Bytes?                   @db.ByteA
-  avatarContentType     String?                  @db.VarChar(32)
-  name                  String?
-  email                 String?                  @unique
-  emailVerified         DateTime?
-  image                 String?
-  role                  UserRole                 @default(CITIZEN)
-  accounts              Account[]
-  sessions              Session[]
-  loginSessions         LoginSession[]
-  characters            Character[]
-  passwordResetRequest  PasswordResetRequest?
-  notifications         Notification[]
-  createdAt             DateTime                 @default(now())
-  updatedAt             DateTime                 @updatedAt
+  id                   String                @id @default(cuid())
+  username             String                @unique
+  displayName          String
+  displayNameKey       String                @unique
+  isAdmin              Boolean               @default(false)
+  passwordHash         String?
+  mustChangePassword   Boolean               @default(false)
+  bio                  String?               @db.Text
+  avatarData           Bytes?                @db.ByteA
+  avatarContentType    String?               @db.VarChar(32)
+  name                 String?
+  email                String?               @unique
+  emailVerified        DateTime?
+  image                String?
+  role                 UserRole              @default(CITIZEN)
+  accounts             Account[]
+  sessions             Session[]
+  loginSessions        LoginSession[]
+  characters           Character[]
+  passwordResetRequest PasswordResetRequest?
+  notifications        Notification[]
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
 }
 
 model Account {
@@ -161,6 +161,32 @@ model BulletinPost {
   createdAt DateTime      @default(now())
 
   @@index([createdAt])
+}
+
+model NewsArticle {
+  id           String      @id @default(cuid())
+  title        String      @db.VarChar(120)
+  excerpt      String      @db.VarChar(320)
+  body         String      @db.Text
+  authorName   String      @db.VarChar(80)
+  coverImageId String?     @unique
+  createdAt    DateTime    @default(now())
+  images       NewsImage[] @relation("NewsImages")
+  coverImage   NewsImage?  @relation("NewsArticleCover", fields: [coverImageId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+}
+
+model NewsImage {
+  id          String       @id
+  articleId   String
+  data        Bytes        @db.ByteA
+  contentType String       @db.VarChar(32)
+  altText     String       @db.VarChar(240)
+  article     NewsArticle  @relation("NewsImages", fields: [articleId], references: [id], onDelete: Cascade)
+  coverFor    NewsArticle? @relation("NewsArticleCover")
+
+  @@index([articleId])
 }
 
 model AnonymousPostRateLimit {

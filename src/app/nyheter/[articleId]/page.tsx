@@ -1,0 +1,77 @@
+import Link from "next/link";
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { NewsMarkdown } from "../../news-markdown";
+import { SiteHeader } from "../../site-header";
+
+export const instant = false;
+
+function formatDate(date: Date) {
+  return new Intl.DateTimeFormat("sv-SE", {
+    dateStyle: "long",
+    timeZone: "Europe/Stockholm",
+  }).format(date);
+}
+
+export default async function NewsArticlePage({
+  params,
+}: PageProps<"/nyheter/[articleId]">) {
+  await connection();
+  const { articleId } = await params;
+  const article = await prisma.newsArticle.findUnique({
+    where: { id: articleId },
+    select: {
+      title: true,
+      excerpt: true,
+      body: true,
+      authorName: true,
+      createdAt: true,
+      coverImage: { select: { id: true, altText: true } },
+    },
+  });
+  if (!article) notFound();
+
+  return (
+    <>
+      <SiteHeader />
+      <main className="page-main">
+        <Link className="news-back-link" href="/nyheter">
+          ← Alla nyheter
+        </Link>
+        <article className="news-article">
+          {article.coverImage && (
+            <Image
+              alt={article.coverImage.altText}
+              className="news-article-cover"
+              height={900}
+              priority
+              src={`/api/news/images/${article.coverImage.id}`}
+              unoptimized
+              width={1600}
+            />
+          )}
+          <header>
+            <p className="eyebrow">Senaste nytt</p>
+            <h1>{article.title}</h1>
+            <p className="news-article-excerpt">{article.excerpt}</p>
+            <p className="news-card-meta">
+              <time dateTime={article.createdAt.toISOString()}>
+                {formatDate(article.createdAt)}
+              </time>
+              <span aria-hidden="true"> · </span>
+              <span>{article.authorName}</span>
+            </p>
+          </header>
+          <div className="news-article-body">
+            <NewsMarkdown source={article.body} />
+          </div>
+        </article>
+      </main>
+      <footer className="site-footer">
+        Stadshuset · En hemsida för vår World of Warcraft-guild
+      </footer>
+    </>
+  );
+}

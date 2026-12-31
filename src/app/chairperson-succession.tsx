@@ -56,8 +56,8 @@ export function ChairpersonSuccession({ candidates }: { candidates: Candidate[] 
     <section className="profile-section">
       <h2>Lämna ordförandeposten</h2>
       <p>
-        Du måste utse en efterträdare innan du kan lämna posten. Överlämningen
-        sker direkt.
+        Utse en efterträdare för att överlämna ordförandeposten. Ändringen sker
+        direkt.
       </p>
       {candidates.length === 0 ? (
         <p className="profile-muted">
