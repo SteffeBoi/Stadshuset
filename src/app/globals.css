@@ -112,15 +112,38 @@ a {
   color: var(--navy-deep);
 }
 
-.notification-menu {
+.header-icon-button {
   position: relative;
+  width: 2.7rem;
+  height: 2.7rem;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid #71869a;
+  border-radius: 50%;
+  background: transparent;
+  color: white;
+  cursor: pointer;
 }
 
-.notification-menu-button {
-  gap: 0.45rem;
+.header-icon-button:hover {
+  border-color: var(--gold);
+  color: #f2d89e;
+}
+
+.header-icon-button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.header-icon-button svg {
+  display: block;
 }
 
 .notification-count {
+  position: absolute;
+  top: -0.3rem;
+  right: -0.3rem;
   min-width: 1.2rem;
   height: 1.2rem;
   padding: 0 0.25rem;
@@ -146,6 +169,50 @@ a {
   color: var(--foreground);
   text-align: left;
   box-shadow: 0 10px 24px rgb(22 32 42 / 20%);
+}
+
+.user-menu,
+.notification-menu {
+  position: relative;
+}
+
+.user-menu-panel {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.55rem);
+  right: 0;
+  min-width: 10rem;
+  padding: 0.35rem;
+  border: 1px solid #d6c6a5;
+  background: var(--paper);
+  box-shadow: 0 10px 24px rgb(22 32 42 / 20%);
+}
+
+.user-menu-panel a,
+.user-menu-sign-out {
+  width: 100%;
+  padding: 0.65rem 0.7rem;
+  display: block;
+  border: 0;
+  background: transparent;
+  color: var(--navy);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.user-menu-panel a:hover,
+.user-menu-sign-out:hover:not(:disabled),
+.user-menu-panel a:focus-visible,
+.user-menu-sign-out:focus-visible {
+  background: #f5f1e7;
+  color: var(--navy-deep);
+}
+
+.user-menu-sign-out:disabled {
+  cursor: wait;
 }
 
 .notification-menu-panel h2 {
@@ -193,12 +260,6 @@ a {
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 0.55rem;
-}
-
-.header-account-name {
-  margin-right: 0.25rem;
-  color: #d7e0e6;
-  font-size: 0.85rem;
 }
 
 .page-main {
@@ -1327,8 +1388,18 @@ button.bulletin-note {
     gap: 0.35rem;
   }
 
-  .header-account-name {
-    display: none;
+  .header-icon-button {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .notification-menu-panel {
+    width: min(14rem, calc(100vw - 2.5rem));
+    padding: 0.8rem;
+  }
+
+  .user-menu-panel {
+    min-width: 9rem;
   }
 
   .header-action {

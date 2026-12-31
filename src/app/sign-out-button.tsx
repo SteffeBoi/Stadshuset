@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export function SignOutButton() {
+export function SignOutButton({ className }: { className?: string }) {
   const router = useRouter();
   const [isSigningOut, setIsSigningOut] = useState(false);
 
@@ -20,7 +20,7 @@ export function SignOutButton() {
 
   return (
     <button
-      className="header-action"
+      className={className ?? "header-action"}
       disabled={isSigningOut}
       onClick={signOut}
       type="button"

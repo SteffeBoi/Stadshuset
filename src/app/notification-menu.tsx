@@ -59,11 +59,25 @@ export function NotificationMenu({
         }
         aria-expanded={isOpen}
         aria-haspopup="true"
-        className="header-action notification-menu-button"
+        className="header-icon-button notification-menu-button"
         onClick={() => setIsOpen((open) => !open)}
         type="button"
       >
-        Notiser
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="21"
+          viewBox="0 0 24 24"
+          width="21"
+        >
+          <path
+            d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.7"
+          />
+        </svg>
         {notifications.length > 0 && (
           <span className="notification-count" aria-hidden="true">
             {notifications.length}

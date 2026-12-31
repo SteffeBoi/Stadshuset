@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/session";
-import { roleLabels } from "@/lib/roles";
-import { SignOutButton } from "./sign-out-button";
 import { prisma } from "@/lib/prisma";
 import { NotificationMenu } from "./notification-menu";
+import { UserMenu } from "./user-menu";
 
 export async function SiteHeader() {
   const user = await getCurrentUser();
@@ -30,9 +29,6 @@ export async function SiteHeader() {
         <nav className="header-account-nav" aria-label="Konto">
           {user ? (
             <>
-              <span className="header-account-name">
-                {user.displayName} · {roleLabels[user.role]}
-              </span>
               {!user.mustChangePassword && (
                 <NotificationMenu
                   initialNotifications={notifications.map((notification) => ({
@@ -41,10 +37,7 @@ export async function SiteHeader() {
                   }))}
                 />
               )}
-              <Link className="header-action" href="/min-sida">
-                Min sida
-              </Link>
-              <SignOutButton />
+              <UserMenu />
             </>
           ) : (
             <>
