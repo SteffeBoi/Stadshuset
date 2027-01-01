@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
-import { roleLabels, roleOrder } from "@/lib/roles";
 import { SiteHeader } from "../site-header";
+import { StaffDirectory } from "../staff-directory";
 
 export const instant = false;
 
@@ -9,13 +9,14 @@ export default async function CouncilPage() {
     where: {
       role: { in: ["CHAIRPERSON", "VICE_CHAIRPERSON", "COUNCIL_MEMBER"] },
     },
-    select: { id: true, displayName: true, role: true },
+    select: {
+      id: true,
+      username: true,
+      displayName: true,
+      role: true,
+      avatarContentType: true,
+    },
   });
-  members.sort(
-    (first, second) =>
-      roleOrder.indexOf(first.role) - roleOrder.indexOf(second.role) ||
-      first.displayName.localeCompare(second.displayName, "sv"),
-  );
 
   return (
     <>
@@ -26,25 +27,16 @@ export default async function CouncilPage() {
           <h1>Kommunfullmäktige</h1>
           <p>Ordförande, vice ordförande och ledamöter.</p>
         </div>
-        <div className="staff-list">
-          {members.map((member) => (
-            <article className="staff-card" key={member.id}>
-              <span
-                aria-hidden="true"
-                className="staff-avatar staff-avatar-placeholder"
-              >
-                {member.displayName.slice(0, 1).toUpperCase()}
-              </span>
-              <span className="staff-card-copy">
-                <strong>{member.displayName}</strong>
-              </span>
-              <span className="staff-role">{roleLabels[member.role]}</span>
-            </article>
-          ))}
-          {members.length === 0 && (
-            <p className="profile-muted">Inga ledamöter är registrerade ännu.</p>
-          )}
-        </div>
+        {members.length > 0 ? (
+          <StaffDirectory
+            getHref={(member) =>
+              `/profiler/${encodeURIComponent(member.username)}`
+            }
+            users={members}
+          />
+        ) : (
+          <p className="profile-muted">Inga ledamöter är registrerade ännu.</p>
+        )}
       </main>
     </>
   );
