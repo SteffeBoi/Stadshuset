@@ -2,8 +2,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { canManageNewsArticle } from "@/lib/news";
 import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/session";
 import { NewsMarkdown } from "../../news-markdown";
+import { NewsArticleActions } from "../../news-article-actions";
 import { SiteHeader } from "../../site-header";
 
 export const instant = false;
@@ -11,6 +14,7 @@ export const instant = false;
 function formatDate(date: Date) {
   return new Intl.DateTimeFormat("sv-SE", {
     dateStyle: "long",
+    timeStyle: "short",
     timeZone: "Europe/Stockholm",
   }).format(date);
 }
@@ -20,17 +24,24 @@ export default async function NewsArticlePage({
 }: PageProps<"/nyheter/[articleId]">) {
   await connection();
   const { articleId } = await params;
-  const article = await prisma.newsArticle.findUnique({
-    where: { id: articleId },
-    select: {
-      title: true,
-      excerpt: true,
-      body: true,
-      authorName: true,
-      createdAt: true,
-      coverImage: { select: { id: true, altText: true } },
-    },
-  });
+  const [article, user] = await Promise.all([
+    prisma.newsArticle.findUnique({
+      where: { id: articleId },
+      select: {
+        id: true,
+        title: true,
+        excerpt: true,
+        body: true,
+        authorName: true,
+        authorUserId: true,
+        createdAt: true,
+        editedAt: true,
+        editedByName: true,
+        coverImage: { select: { id: true, altText: true } },
+      },
+    }),
+    getCurrentUser(),
+  ]);
   if (!article) notFound();
 
   return (
@@ -63,7 +74,21 @@ export default async function NewsArticlePage({
               <span aria-hidden="true"> · </span>
               <span>{article.authorName}</span>
             </p>
+            {article.editedAt && article.editedByName && (
+              <p className="news-card-edit-meta">
+                Redigerad{" "}
+                <time dateTime={article.editedAt.toISOString()}>
+                  {formatDate(article.editedAt)}
+                </time>{" "}
+                av {article.editedByName}
+              </p>
+            )}
           </header>
+          {user &&
+            !user.mustChangePassword &&
+            canManageNewsArticle(user, article.authorUserId) && (
+              <NewsArticleActions articleId={article.id} />
+            )}
           <div className="news-article-body">
             <NewsMarkdown source={article.body} />
           </div>

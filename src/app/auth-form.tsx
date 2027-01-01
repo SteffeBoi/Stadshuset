@@ -49,7 +49,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         "redirectTo" in result &&
         typeof result.redirectTo === "string"
           ? result.redirectTo
-          : "/min-sida";
+          : "/";
       router.push(redirectTo);
       router.refresh();
     } catch {

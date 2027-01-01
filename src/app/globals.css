@@ -373,6 +373,19 @@ a {
   font-weight: 400;
 }
 
+.bulletin-preview-heading h2 a,
+.news-preview-heading h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.bulletin-preview-heading h2 a:hover,
+.news-preview-heading h2 a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 0.15em;
+}
+
 .bulletin-board-link,
 .bulletin-back-link {
   color: var(--navy);
@@ -1162,6 +1175,10 @@ button.bulletin-note {
   margin-bottom: 1.5rem;
 }
 
+.news-page-create-link {
+  margin-bottom: 1.2rem;
+}
+
 .news-page-heading h1,
 .news-article h1 {
   margin: 0;
@@ -1352,6 +1369,12 @@ button.bulletin-note {
   font-size: 0.82rem;
 }
 
+.news-card-edit-meta {
+  margin: -0.3rem 0 0.55rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
 .news-card h2 {
   margin: 0;
   color: var(--navy-deep);
@@ -1407,6 +1430,37 @@ button.bulletin-note {
 .news-article header .news-card-meta {
   margin-top: 1rem;
   margin-bottom: 0;
+}
+
+.news-article-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 1rem;
+}
+
+.news-delete-button {
+  border: 1px solid #9a514a;
+  border-radius: 0.25rem;
+  padding: 0.65rem 0.9rem;
+  background: transparent;
+  color: #773832;
+  font: inherit;
+  cursor: pointer;
+}
+
+.news-delete-button:hover {
+  background: #f8ecea;
+}
+
+.news-delete-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.news-article-actions .news-publisher-message {
+  flex-basis: 100%;
 }
 
 .news-article-body {
