@@ -59,6 +59,7 @@ export default async function Home() {
   const formatNewsDate = (date: Date) =>
     new Intl.DateTimeFormat("sv-SE", {
       dateStyle: "medium",
+      timeStyle: "short",
       timeZone: "Europe/Stockholm",
     }).format(date);
 
@@ -76,55 +77,13 @@ export default async function Home() {
           </p>
         </section>
 
-        <section className="bulletin-preview" aria-labelledby="bulletin-heading">
-          <div className="bulletin-preview-heading">
-            <div>
-              <p className="eyebrow">Nytt på korktavlan</p>
-              <h2 id="bulletin-heading">Anslagstavlan</h2>
-            </div>
-            <Link className="bulletin-board-link" href="/anslagstavla">
-              Gå till anslagstavlan <span aria-hidden="true">→</span>
-            </Link>
-          </div>
-          <div className="bulletin-preview-cork">
-            {posts.length === 0 ? (
-              <p className="bulletin-preview-empty">
-                Korktavlan är tom — bli den första att sätta upp en lapp!
-              </p>
-            ) : (
-              posts.map((post) => (
-                <article
-                  className={`bulletin-note bulletin-note--${post.color.toLowerCase()}`}
-                  key={post.id}
-                  title={`Publicerad ${new Intl.DateTimeFormat("sv-SE", {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                    timeZone: "Europe/Stockholm",
-                  }).format(post.createdAt)}`}
-                >
-                  <span className="bulletin-note-pin" aria-hidden="true" />
-                  <time
-                    className="bulletin-note-time"
-                    dateTime={post.createdAt.toISOString()}
-                  >
-                    {new Intl.DateTimeFormat("sv-SE", {
-                      dateStyle: "medium",
-                      timeStyle: "short",
-                      timeZone: "Europe/Stockholm",
-                    }).format(post.createdAt)}
-                  </time>
-                  <span className="bulletin-note-body">{post.body}</span>
-                </article>
-              ))
-            )}
-          </div>
-        </section>
-
         <section className="news-preview" aria-labelledby="news-heading">
           <div className="news-preview-heading">
             <div>
               <p className="eyebrow">Det senaste från Stadshuset</p>
-              <h2 id="news-heading">Senaste nytt</h2>
+              <h2 id="news-heading">
+                <Link href="/nyheter">Senaste nytt</Link>
+              </h2>
             </div>
             <Link className="news-preview-link" href="/nyheter">
               Alla nyheter <span aria-hidden="true">→</span>
@@ -172,6 +131,52 @@ export default async function Home() {
               ))}
             </div>
           )}
+        </section>
+
+        <section className="bulletin-preview" aria-labelledby="bulletin-heading">
+          <div className="bulletin-preview-heading">
+            <div>
+              <p className="eyebrow">Nytt på korktavlan</p>
+              <h2 id="bulletin-heading">
+                <Link href="/anslagstavla">Anslagstavlan</Link>
+              </h2>
+            </div>
+            <Link className="bulletin-board-link" href="/anslagstavla">
+              Gå till anslagstavlan <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+          <div className="bulletin-preview-cork">
+            {posts.length === 0 ? (
+              <p className="bulletin-preview-empty">
+                Korktavlan är tom — bli den första att sätta upp en lapp!
+              </p>
+            ) : (
+              posts.map((post) => (
+                <article
+                  className={`bulletin-note bulletin-note--${post.color.toLowerCase()}`}
+                  key={post.id}
+                  title={`Publicerad ${new Intl.DateTimeFormat("sv-SE", {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                    timeZone: "Europe/Stockholm",
+                  }).format(post.createdAt)}`}
+                >
+                  <span className="bulletin-note-pin" aria-hidden="true" />
+                  <time
+                    className="bulletin-note-time"
+                    dateTime={post.createdAt.toISOString()}
+                  >
+                    {new Intl.DateTimeFormat("sv-SE", {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                      timeZone: "Europe/Stockholm",
+                    }).format(post.createdAt)}
+                  </time>
+                  <span className="bulletin-note-body">{post.body}</span>
+                </article>
+              ))
+            )}
+          </div>
         </section>
 
         <section aria-labelledby="services-heading">

@@ -194,6 +194,7 @@ export async function POST(request: Request) {
         excerpt,
         body: articleBody,
         authorName: currentActor.displayName,
+        authorUserId: actor.id,
       },
       select: { id: true },
     });

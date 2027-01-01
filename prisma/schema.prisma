@@ -58,6 +58,7 @@ model User {
   characters           Character[]
   passwordResetRequest PasswordResetRequest?
   notifications        Notification[]
+  newsArticles         NewsArticle[]         @relation("NewsArticleAuthor")
   createdAt            DateTime              @default(now())
   updatedAt            DateTime              @updatedAt
 }
@@ -169,12 +170,17 @@ model NewsArticle {
   excerpt      String      @db.VarChar(320)
   body         String      @db.Text
   authorName   String      @db.VarChar(80)
+  authorUserId String?
+  author       User?       @relation("NewsArticleAuthor", fields: [authorUserId], references: [id], onDelete: SetNull)
   coverImageId String?     @unique
   createdAt    DateTime    @default(now())
+  editedAt     DateTime?
+  editedByName String?     @db.VarChar(80)
   images       NewsImage[] @relation("NewsImages")
   coverImage   NewsImage?  @relation("NewsArticleCover", fields: [coverImageId], references: [id], onDelete: SetNull)
 
   @@index([createdAt])
+  @@index([authorUserId])
 }
 
 model NewsImage {

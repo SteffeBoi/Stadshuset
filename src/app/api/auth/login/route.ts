@@ -82,6 +82,6 @@ export async function POST(request: Request) {
   return Response.json({
     redirectTo: user.mustChangePassword
       ? "/byt-losenord"
-      : "/min-sida",
+      : "/",
   });
 }

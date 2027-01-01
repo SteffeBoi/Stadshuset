@@ -13,11 +13,15 @@ type UploadedImage = {
 const MAX_IMAGES = 5;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
-export function NewsPublisher() {
+export function NewsPublisher({
+  article,
+}: {
+  article?: { id: string; title: string; excerpt: string; body: string };
+}) {
   const router = useRouter();
-  const [title, setTitle] = useState("");
-  const [excerpt, setExcerpt] = useState("");
-  const [body, setBody] = useState("");
+  const [title, setTitle] = useState(article?.title ?? "");
+  const [excerpt, setExcerpt] = useState(article?.excerpt ?? "");
+  const [body, setBody] = useState(article?.body ?? "");
   const [images, setImages] = useState<UploadedImage[]>([]);
   const [coverToken, setCoverToken] = useState<string | null>(null);
   const [message, setMessage] = useState("");
@@ -114,20 +118,29 @@ export function NewsPublisher() {
     setIsSubmitting(true);
 
     try {
-      const formData = new FormData();
-      formData.set("title", title);
-      formData.set("excerpt", excerpt);
-      formData.set("body", body);
-      formData.set("coverToken", coverToken ?? "");
-      images.forEach(({ token, file, altText }) => {
-        formData.append(`image:${token}`, file);
-        formData.set(`alt:${token}`, altText);
-      });
+      let response: Response;
+      if (article) {
+        response = await fetch(`/api/news/${encodeURIComponent(article.id)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title, excerpt, body }),
+        });
+      } else {
+        const formData = new FormData();
+        formData.set("title", title);
+        formData.set("excerpt", excerpt);
+        formData.set("body", body);
+        formData.set("coverToken", coverToken ?? "");
+        images.forEach(({ token, file, altText }) => {
+          formData.append(`image:${token}`, file);
+          formData.set(`alt:${token}`, altText);
+        });
 
-      const response = await fetch("/api/news", {
-        method: "POST",
-        body: formData,
-      });
+        response = await fetch("/api/news", {
+          method: "POST",
+          body: formData,
+        });
+      }
 
       let result: unknown;
       try {
@@ -171,8 +184,12 @@ export function NewsPublisher() {
   return (
     <form className="news-publisher" onSubmit={publishArticle}>
       <div>
-        <h2>Skriv en nyhet</h2>
-        <p>Publicera en uppdatering till hela guilden.</p>
+        <h2>{article ? "Redigera artikel" : "Skriv en nyhet"}</h2>
+        <p>
+          {article
+            ? "Uppdatera artikelns rubrik, sammanfattning eller innehåll."
+            : "Publicera en uppdatering till hela guilden."}
+        </p>
       </div>
       <label>
         Rubrik
@@ -203,24 +220,27 @@ export function NewsPublisher() {
           value={body}
         />
       </label>
-      <label>
-        Lägg till bilder
-        <input
-          accept="image/jpeg,image/png,image/webp"
-          disabled={isSubmitting || images.length >= MAX_IMAGES}
-          multiple
-          onChange={addImages}
-          type="file"
-        />
-      </label>
+      {!article && (
+        <label>
+          Lägg till bilder
+          <input
+            accept="image/jpeg,image/png,image/webp"
+            disabled={isSubmitting || images.length >= MAX_IMAGES}
+            multiple
+            onChange={addImages}
+            type="file"
+          />
+        </label>
+      )}
       <p className="news-markdown-help">
         Formatering: <code>## Rubrik</code>, <code>**fetstil**</code>,{" "}
         <code>*kursiv*</code>, <code>~~struket~~</code>, <code>`kod`</code>,{" "}
         <code>[länk](https://…)</code>, <code>&gt; citat</code> och{" "}
-        <code>- punktlista</code>. Bilder i artikeln infogas automatiskt; välj en
-        uppladdad bild som huvudbild.
+        <code>- punktlista</code>.
+        {!article &&
+          " Bilder i artikeln infogas automatiskt; välj en uppladdad bild som huvudbild."}
       </p>
-      {images.length > 0 && (
+      {!article && images.length > 0 && (
         <fieldset className="news-cover-picker">
           <legend>Välj huvudbild och beskrivning</legend>
           <ul className="news-upload-list" aria-label="Uppladdade bilder">
@@ -265,7 +285,13 @@ export function NewsPublisher() {
         </fieldset>
       )}
       <button className="header-action header-action-primary" disabled={isSubmitting}>
-        {isSubmitting ? "Publicerar..." : "Publicera nyhet"}
+        {isSubmitting
+          ? article
+            ? "Sparar..."
+            : "Publicerar..."
+          : article
+            ? "Spara ändringar"
+            : "Publicera nyhet"}
       </button>
       <p className="news-publisher-message" aria-live="polite">
         {message}
