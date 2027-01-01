@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { connection } from "next/server";
 import { canPublishNews } from "@/lib/roles";
 import { prisma } from "@/lib/prisma";
@@ -28,6 +29,7 @@ export default async function NewsPage() {
         createdAt: true,
         editedAt: true,
         editedByName: true,
+        coverImage: { select: { id: true, altText: true } },
       },
     }),
     getCurrentUser(),
@@ -65,6 +67,22 @@ export default async function NewsPage() {
           ) : (
             articles.map((article) => (
               <article className="news-card" key={article.id}>
+                {article.coverImage ? (
+                  <Link
+                    aria-label={`Läs hela artikeln: ${article.title}`}
+                    className="news-card-cover-link"
+                    href={`/nyheter/${encodeURIComponent(article.id)}`}
+                  >
+                    <Image
+                      alt={article.coverImage.altText}
+                      className="news-card-cover"
+                      height={600}
+                      src={`/api/news/images/${article.coverImage.id}`}
+                      unoptimized
+                      width={1200}
+                    />
+                  </Link>
+                ) : null}
                 <p className="news-card-meta">
                   <time dateTime={article.createdAt.toISOString()}>
                     {formatDate(article.createdAt)}

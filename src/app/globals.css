@@ -1363,6 +1363,20 @@ button.bulletin-note {
   background: var(--paper);
 }
 
+.news-card-cover-link {
+  display: block;
+  margin-bottom: 1rem;
+  text-decoration: none;
+}
+
+.news-card-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 28rem;
+  object-fit: cover;
+}
+
 .news-card-meta {
   margin: 0 0 0.55rem;
   color: var(--muted);
