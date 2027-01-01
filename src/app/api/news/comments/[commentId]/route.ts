@@ -33,9 +33,12 @@ export async function PATCH(
   const { commentId } = await params;
   const comment = await prisma.newsComment.findUnique({
     where: { id: commentId },
-    select: { userId: true },
+    select: { userId: true, deletedAt: true },
   });
   if (!comment) return Response.json({ error: "Kommentaren hittades inte." }, { status: 404 });
+  if (comment.deletedAt) {
+    return Response.json({ error: "Kommentaren har tagits bort." }, { status: 409 });
+  }
   if (comment.userId !== actor.id) {
     return Response.json({ error: "Du kan bara redigera dina egna kommentarer." }, { status: 403 });
   }
@@ -67,6 +70,28 @@ export async function DELETE(
     return Response.json({ error: "Du saknar behörighet att ta bort kommentaren." }, { status: 403 });
   }
   const { commentId } = await params;
-  await prisma.newsComment.deleteMany({ where: { id: commentId } });
+  const comment = await prisma.newsComment.findUnique({
+    where: { id: commentId },
+    select: {
+      deletedAt: true,
+      _count: { select: { replies: true } },
+    },
+  });
+  if (!comment) return Response.json({ error: "Kommentaren hittades inte." }, { status: 404 });
+  if (comment.deletedAt) {
+    return Response.json({ ok: true });
+  }
+  if (comment._count.replies > 0) {
+    await prisma.newsComment.update({
+      where: { id: commentId },
+      data: {
+        body: "[Borttagen av rättsväsendet]",
+        editedAt: null,
+        deletedAt: new Date(),
+      },
+    });
+  } else {
+    await prisma.newsComment.delete({ where: { id: commentId } });
+  }
   return Response.json({ ok: true });
 }

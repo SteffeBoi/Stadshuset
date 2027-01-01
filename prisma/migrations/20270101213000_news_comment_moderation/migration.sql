@@ -1,0 +1,2 @@
+ALTER TABLE "NewsComment"
+ADD COLUMN "deletedAt" TIMESTAMP(3);

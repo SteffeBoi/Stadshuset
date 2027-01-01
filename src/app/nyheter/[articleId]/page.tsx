@@ -46,6 +46,7 @@ export default async function NewsArticlePage({
             body: true,
             createdAt: true,
             editedAt: true,
+            deletedAt: true,
             parentId: true,
             user: {
               select: {
@@ -68,9 +69,16 @@ export default async function NewsArticlePage({
     <>
       <SiteHeader />
       <main className="page-main">
-        <Link className="news-back-link" href="/nyheter">
-          ← Alla nyheter
-        </Link>
+        <div className="news-article-topbar">
+          <Link className="news-back-link" href="/nyheter">
+            ← Alla nyheter
+          </Link>
+          {user &&
+            !user.mustChangePassword &&
+            canManageNewsArticle(user, article.authorUserId) && (
+              <NewsArticleActions articleId={article.id} />
+            )}
+        </div>
         <article className="news-article">
           {article.coverImage && (
             <Image
@@ -88,11 +96,6 @@ export default async function NewsArticlePage({
             <h1>{article.title}</h1>
             <p className="news-article-excerpt">{article.excerpt}</p>
           </header>
-          {user &&
-            !user.mustChangePassword &&
-            canManageNewsArticle(user, article.authorUserId) && (
-              <NewsArticleActions articleId={article.id} />
-            )}
           <div className="news-article-body">
             <NewsMarkdown source={article.body} />
           </div>
@@ -102,7 +105,7 @@ export default async function NewsArticlePage({
               <time dateTime={article.createdAt.toISOString()}>
                 {formatDateTime(article.createdAt)}
               </time>{" "}
-              · {article.authorName}
+              av {article.authorName}
             </p>
             {article.editedAt && article.editedByName && (
               <p>
@@ -121,6 +124,7 @@ export default async function NewsArticlePage({
               ...comment,
               createdAt: comment.createdAt.toISOString(),
               editedAt: comment.editedAt?.toISOString() ?? null,
+              deletedAt: comment.deletedAt?.toISOString() ?? null,
               user: {
                 ...comment.user,
                 updatedAt: comment.user.updatedAt.toISOString(),

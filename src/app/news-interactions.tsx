@@ -12,6 +12,7 @@ export type NewsCommentData = {
   body: string;
   createdAt: string;
   editedAt: string | null;
+  deletedAt: string | null;
   parentId: string | null;
   user: {
     id: string;
@@ -256,7 +257,7 @@ export function NewsInteractions({
                 />
               </label>
               <button
-                className="header-action header-action-primary"
+                className="header-action header-action-primary news-comment-submit"
                 disabled={isWorking || !commentBody.trim()}
                 type="submit"
               >
@@ -328,13 +329,13 @@ function CommentItem({
       )}
       <CommentMeta comment={comment} />
       <div className="news-comment-actions">
-        {comment.parentId === null && currentUserId && (
+        {!comment.deletedAt && comment.parentId === null && currentUserId && (
           <button type="button" onClick={() => onReply(comment)}>Svara</button>
         )}
-        {currentUserId === comment.user.id && editingId !== comment.id && (
+        {!comment.deletedAt && currentUserId === comment.user.id && editingId !== comment.id && (
           <button type="button" onClick={() => onEdit(comment)}>Redigera</button>
         )}
-        {isModerator && (
+        {!comment.deletedAt && isModerator && (
           <button type="button" onClick={() => onDelete(comment.id)}>Ta bort</button>
         )}
       </div>
@@ -365,10 +366,10 @@ function CommentItem({
               )}
               <CommentMeta comment={reply} />
               <div className="news-comment-actions">
-                {currentUserId === reply.user.id && editingId !== reply.id && (
+                {!reply.deletedAt && currentUserId === reply.user.id && editingId !== reply.id && (
                   <button type="button" onClick={() => onEdit(reply)}>Redigera</button>
                 )}
-                {isModerator && (
+                {!reply.deletedAt && isModerator && (
                   <button type="button" onClick={() => onDelete(reply.id)}>Ta bort</button>
                 )}
               </div>
@@ -414,12 +415,7 @@ function CommentMeta({ comment }: { comment: NewsCommentData }) {
       {comment.editedAt && (
         <>
           <span aria-hidden="true"> · </span>
-          <span>
-            Redigerad{" "}
-            <time dateTime={comment.editedAt}>
-              {formatDateTime(comment.editedAt)}
-            </time>
-          </span>
+          <span>(redigerad)</span>
         </>
       )}
     </p>
