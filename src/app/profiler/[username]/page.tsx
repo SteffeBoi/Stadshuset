@@ -35,8 +35,8 @@ export default async function PublicProfilePage({
     <>
       <SiteHeader />
       <main className="page-main">
-        <Link className="news-back-link" href="/nyheter">
-          ← Till nyheterna
+        <Link className="news-back-link" href="/kommunfullmaktige">
+          ← Till kommunfullmäktige
         </Link>
         <section className="profile-card public-profile-card">
           <div className="profile-card-heading">

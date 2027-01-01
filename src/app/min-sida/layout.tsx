@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
 import { SiteHeader } from "../site-header";
-import { canViewStaffDirectory, roleLabels } from "@/lib/roles";
+import { canReviewApplications, canViewStaffDirectory, roleLabels } from "@/lib/roles";
 import { prisma } from "@/lib/prisma";
 
 export const instant = false;
@@ -32,10 +32,10 @@ export default async function AccountLayout({
             {canViewStaffDirectory(user.role, user.isAdmin) && (
               <Link href="/min-sida/anstallda">Folkbokföring</Link>
             )}
-            {user.isAdmin && (
+            {(user.isAdmin || canReviewApplications(user.role, user.isAdmin)) && (
               <Link href="/min-sida/hjalp-folket">
                 Hjälp folket
-                {pendingResetCount > 0 && (
+                {user.isAdmin && pendingResetCount > 0 && (
                   <span className="sidebar-notification" aria-label={`${pendingResetCount} väntande`}>
                     {pendingResetCount}
                   </span>

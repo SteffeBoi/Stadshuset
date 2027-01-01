@@ -50,3 +50,68 @@ export async function notifyRoleChange(
     },
   });
 }
+
+export async function notifyNewApplication(
+  transaction: Prisma.TransactionClient,
+  applicationId: string,
+) {
+  const recipients = await transaction.user.findMany({
+    where: {
+      OR: [
+        { isAdmin: true },
+        {
+          role: {
+            in: ["CHAIRPERSON", "VICE_CHAIRPERSON", "COUNCIL_MEMBER"],
+          },
+        },
+      ],
+    },
+    select: { id: true },
+  });
+
+  await transaction.notification.createMany({
+    data: recipients.map((recipient) => ({
+      userId: recipient.id,
+      type: "APPLICATION_NEW",
+      title: "Det finns en ny ansökan att titta på.",
+      href: `/min-sida/hjalp-folket/ansokningar/${applicationId}`,
+      sourceKey: `application-new:${applicationId}:${recipient.id}`,
+    })),
+    skipDuplicates: true,
+  });
+}
+
+export async function notifyApplicationComment(
+  transaction: Prisma.TransactionClient,
+  userId: string,
+  applicationId: string,
+  sourceKey: string,
+) {
+  await transaction.notification.create({
+    data: {
+      userId,
+      type: "APPLICATION_COMMENT",
+      title: "En ny kommentar finns på din ansökan",
+      href: `/ansok/${applicationId}`,
+      sourceKey,
+    },
+  });
+}
+
+export async function notifyApplicationStatus(
+  transaction: Prisma.TransactionClient,
+  userId: string,
+  applicationId: string,
+  statusLabel: string,
+  sourceKey: string,
+) {
+  await transaction.notification.create({
+    data: {
+      userId,
+      type: "APPLICATION_STATUS",
+      title: `Din ansökan har fått status ${statusLabel}.`,
+      href: `/ansok/${applicationId}`,
+      sourceKey,
+    },
+  });
+}

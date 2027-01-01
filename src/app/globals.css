@@ -2144,6 +2144,179 @@ button.bulletin-note {
   max-width: 22rem;
 }
 
+.application-form,
+.application-view,
+.application-comment-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.application-form {
+  max-width: 42rem;
+  padding: 1.2rem;
+  border: 1px solid #e0dbcf;
+  background: var(--paper);
+}
+
+.application-form label,
+.application-comment-form label {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.application-form label > span {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 400;
+}
+
+.application-form input,
+.application-form textarea,
+.application-comment-form textarea,
+.application-status-select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.7rem;
+  border: 1px solid #cfc8ba;
+  border-radius: 0.2rem;
+  font: inherit;
+}
+
+.application-form textarea,
+.application-comment-form textarea {
+  resize: vertical;
+}
+
+.application-form textarea:disabled {
+  background: #ebe7df;
+  cursor: not-allowed;
+}
+
+.application-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  border: 0;
+  padding: 0;
+}
+
+.application-choice legend {
+  width: 100%;
+  margin-bottom: 0.35rem;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.application-choice label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--foreground);
+  font-weight: 400;
+}
+
+.application-message {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.application-details {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0;
+}
+
+.application-details div {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.application-details dt {
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.application-details dd {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.application-status-select {
+  max-width: 20rem;
+  margin-bottom: 0.65rem;
+}
+
+.application-comments {
+  display: grid;
+  gap: 0.65rem;
+  margin-bottom: 0.8rem;
+}
+
+.application-comment {
+  padding: 0.8rem;
+  border: 1px solid #e3ded3;
+  background: #fff;
+}
+
+.application-comment p {
+  margin: 0.45rem 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.application-comment time,
+.application-internal {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.application-internal {
+  margin-left: 0.5rem;
+  padding: 0.15rem 0.35rem;
+  border-radius: 999px;
+  background: #eee8d9;
+}
+
+.application-status-group {
+  margin-top: 1rem;
+}
+
+.application-status-group h3 {
+  margin: 0 0 0.45rem;
+  color: var(--navy-deep);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.1rem;
+  font-weight: 400;
+}
+
+.application-list {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.application-list-item {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #e0dbcf;
+  background: #fff;
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.application-list-item:hover {
+  border-color: var(--gold);
+}
+
+.application-list-item span {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
 .reset-request-list {
   margin: 0;
   padding: 0;

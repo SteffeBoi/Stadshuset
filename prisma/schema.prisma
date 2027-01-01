@@ -36,6 +36,13 @@ enum BulletinColor {
   RED
 }
 
+enum ApplicationStatus {
+  SUBMITTED
+  NEEDS_INFO
+  APPROVED
+  REJECTED
+}
+
 model User {
   id                   String                @id @default(cuid())
   username             String                @unique
@@ -61,9 +68,44 @@ model User {
   newsArticles         NewsArticle[]         @relation("NewsArticleAuthor")
   newsLikes            NewsLike[]
   newsComments         NewsComment[]
+  applications         Application[]
+  applicationComments  ApplicationComment[]
   commentBlocked       Boolean               @default(false)
   createdAt            DateTime              @default(now())
   updatedAt            DateTime              @updatedAt
+}
+
+model Application {
+  id             String                @id @default(cuid())
+  userId         String                @unique
+  characterName  String                @db.VarChar(48)
+  discordName    String                @db.VarChar(48)
+  wantsToRaid    Boolean
+  experience     String                @db.Text
+  ambitions      String                @db.Text
+  description    String                @db.Text
+  status         ApplicationStatus    @default(SUBMITTED)
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+  user           User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  comments       ApplicationComment[]
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+model ApplicationComment {
+  id            String      @id @default(cuid())
+  applicationId String
+  userId        String
+  body          String      @db.Text
+  isInternal    Boolean     @default(false)
+  createdAt     DateTime    @default(now())
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, createdAt])
+  @@index([userId])
 }
 
 model Account {

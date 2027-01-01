@@ -37,6 +37,13 @@ export function canViewStaffDirectory(role: UserRole, isAdmin: boolean) {
   );
 }
 
+export function canReviewApplications(role: UserRole, isAdmin: boolean) {
+  return (
+    isAdmin ||
+    ["CHAIRPERSON", "VICE_CHAIRPERSON", "COUNCIL_MEMBER"].includes(role)
+  );
+}
+
 export function canAssignRole(
   actorRole: UserRole,
   actorIsAdmin: boolean,
