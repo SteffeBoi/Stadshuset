@@ -3,7 +3,11 @@ import Image from "next/image";
 import { getCurrentUser } from "@/lib/session";
 import { canViewStaffDirectory, roleLabels } from "@/lib/roles";
 import { prisma } from "@/lib/prisma";
-import { AdminSetting, StaffActions } from "../../../staff-actions";
+import {
+  AdminSetting,
+  CommentBlockSetting,
+  StaffActions,
+} from "../../../staff-actions";
 
 export const instant = false;
 
@@ -24,6 +28,7 @@ export default async function StaffProfilePage({
       displayName: true,
       role: true,
       isAdmin: true,
+      commentBlocked: true,
       bio: true,
       avatarData: true,
       updatedAt: true,
@@ -83,6 +88,12 @@ export default async function StaffProfilePage({
       <AdminSetting
         canManage={currentUser.isAdmin}
         isAdmin={profile.isAdmin}
+        userId={profile.id}
+      />
+      <CommentBlockSetting
+        actorIsAdmin={currentUser.isAdmin}
+        actorRole={currentUser.role}
+        initialBlocked={profile.commentBlocked}
         userId={profile.id}
       />
       {currentUser.role !== "CITIZEN" || currentUser.isAdmin ? (

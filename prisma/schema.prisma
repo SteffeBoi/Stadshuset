@@ -59,6 +59,9 @@ model User {
   passwordResetRequest PasswordResetRequest?
   notifications        Notification[]
   newsArticles         NewsArticle[]         @relation("NewsArticleAuthor")
+  newsLikes            NewsLike[]
+  newsComments         NewsComment[]
+  commentBlocked       Boolean               @default(false)
   createdAt            DateTime              @default(now())
   updatedAt            DateTime              @updatedAt
 }
@@ -165,22 +168,55 @@ model BulletinPost {
 }
 
 model NewsArticle {
-  id           String      @id @default(cuid())
-  title        String      @db.VarChar(120)
-  excerpt      String      @db.VarChar(320)
-  body         String      @db.Text
-  authorName   String      @db.VarChar(80)
+  id           String        @id @default(cuid())
+  title        String        @db.VarChar(120)
+  excerpt      String        @db.VarChar(320)
+  body         String        @db.Text
+  authorName   String        @db.VarChar(80)
   authorUserId String?
-  author       User?       @relation("NewsArticleAuthor", fields: [authorUserId], references: [id], onDelete: SetNull)
-  coverImageId String?     @unique
-  createdAt    DateTime    @default(now())
+  author       User?         @relation("NewsArticleAuthor", fields: [authorUserId], references: [id], onDelete: SetNull)
+  coverImageId String?       @unique
+  createdAt    DateTime      @default(now())
   editedAt     DateTime?
-  editedByName String?     @db.VarChar(80)
-  images       NewsImage[] @relation("NewsImages")
-  coverImage   NewsImage?  @relation("NewsArticleCover", fields: [coverImageId], references: [id], onDelete: SetNull)
+  editedByName String?       @db.VarChar(80)
+  likes        NewsLike[]
+  comments     NewsComment[]
+  images       NewsImage[]   @relation("NewsImages")
+  coverImage   NewsImage?    @relation("NewsArticleCover", fields: [coverImageId], references: [id], onDelete: SetNull)
 
   @@index([createdAt])
   @@index([authorUserId])
+}
+
+model NewsLike {
+  id        String      @id @default(cuid())
+  articleId String
+  userId    String
+  createdAt DateTime    @default(now())
+  article   NewsArticle @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([articleId, userId])
+  @@index([articleId, createdAt])
+  @@index([userId])
+}
+
+model NewsComment {
+  id        String        @id @default(cuid())
+  articleId String
+  userId    String
+  parentId  String?
+  body      String        @db.VarChar(300)
+  createdAt DateTime      @default(now())
+  editedAt  DateTime?
+  article   NewsArticle   @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parent    NewsComment?  @relation("NewsCommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   NewsComment[] @relation("NewsCommentReplies")
+
+  @@index([articleId, createdAt])
+  @@index([parentId, createdAt])
+  @@index([userId])
 }
 
 model NewsImage {

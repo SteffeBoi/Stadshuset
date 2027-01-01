@@ -13,6 +13,7 @@ const userSelect = {
   role: true,
   isAdmin: true,
   mustChangePassword: true,
+  commentBlocked: true,
 } as const;
 
 export type CurrentUser = {
@@ -22,6 +23,7 @@ export type CurrentUser = {
   role: UserRole;
   isAdmin: boolean;
   mustChangePassword: boolean;
+  commentBlocked: boolean;
 };
 
 function hashToken(token: string) {

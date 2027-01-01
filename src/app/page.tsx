@@ -52,6 +52,7 @@ export default async function Home() {
         authorName: true,
         createdAt: true,
         coverImage: { select: { id: true, altText: true } },
+        _count: { select: { likes: true, comments: true } },
       },
     }),
   ]);
@@ -90,7 +91,12 @@ export default async function Home() {
           ) : (
             <div className="news-preview-grid">
               {newsArticles.map((article) => (
-                <NewsCard key={article.id} {...article} />
+                <NewsCard
+                  key={article.id}
+                  {...article}
+                  commentCount={article._count.comments}
+                  likeCount={article._count.likes}
+                />
               ))}
             </div>
           )}
