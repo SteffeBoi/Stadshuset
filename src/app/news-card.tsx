@@ -7,8 +7,6 @@ type NewsCardProps = {
   excerpt: string;
   authorName: string;
   createdAt: Date;
-  editedAt?: Date | null;
-  editedByName?: string | null;
   coverImage?: {
     id: string;
     altText: string;
@@ -21,8 +19,6 @@ export function NewsCard({
   excerpt,
   authorName,
   createdAt,
-  editedAt,
-  editedByName,
   coverImage,
 }: NewsCardProps) {
   const published = new Intl.DateTimeFormat("sv-SE", {
@@ -30,15 +26,6 @@ export function NewsCard({
     timeStyle: "short",
     timeZone: "Europe/Stockholm",
   }).format(createdAt);
-  const edited =
-    editedAt && editedByName
-      ? new Intl.DateTimeFormat("sv-SE", {
-          dateStyle: "medium",
-          timeStyle: "short",
-          timeZone: "Europe/Stockholm",
-        }).format(editedAt)
-      : null;
-
   return (
     <Link
       className="news-preview-card"
@@ -64,13 +51,6 @@ export function NewsCard({
           <span aria-hidden="true"> · </span>
           <span>{authorName}</span>
         </p>
-        {edited && (
-          <p className="news-preview-edit-meta">
-            Redigerad{" "}
-            <time dateTime={editedAt?.toISOString()}>{edited}</time> av{" "}
-            {editedByName}
-          </p>
-        )}
         <h3>{title}</h3>
         <p>{excerpt}</p>
       </div>

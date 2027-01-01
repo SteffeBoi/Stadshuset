@@ -19,8 +19,6 @@ export default async function NewsPage() {
         excerpt: true,
         authorName: true,
         createdAt: true,
-        editedAt: true,
-        editedByName: true,
         coverImage: { select: { id: true, altText: true } },
       },
     }),

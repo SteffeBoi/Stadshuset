@@ -504,12 +504,6 @@ a {
   font-size: 0.78rem;
 }
 
-.news-preview-edit-meta {
-  margin: -0.15rem 0 0.55rem;
-  color: var(--muted);
-  font-size: 0.72rem;
-}
-
 .news-preview-card h3 {
   margin: 0;
   color: var(--navy-deep);
