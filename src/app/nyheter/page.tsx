@@ -1,20 +1,12 @@
 import Link from "next/link";
-import Image from "next/image";
 import { connection } from "next/server";
 import { canPublishNews } from "@/lib/roles";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
+import { NewsCard } from "../news-card";
 import { SiteHeader } from "../site-header";
 
 export const instant = false;
-
-function formatDate(date: Date) {
-  return new Intl.DateTimeFormat("sv-SE", {
-    dateStyle: "long",
-    timeStyle: "short",
-    timeZone: "Europe/Stockholm",
-  }).format(date);
-}
 
 export default async function NewsPage() {
   await connection();
@@ -27,8 +19,6 @@ export default async function NewsPage() {
         excerpt: true,
         authorName: true,
         createdAt: true,
-        editedAt: true,
-        editedByName: true,
         coverImage: { select: { id: true, altText: true } },
       },
     }),
@@ -65,55 +55,11 @@ export default async function NewsPage() {
           {articles.length === 0 ? (
             <p className="news-empty">Det finns inga nyheter publicerade ännu.</p>
           ) : (
-            articles.map((article) => (
-              <article className="news-card" key={article.id}>
-                {article.coverImage ? (
-                  <Link
-                    aria-label={`Läs hela artikeln: ${article.title}`}
-                    className="news-card-cover-link"
-                    href={`/nyheter/${encodeURIComponent(article.id)}`}
-                  >
-                    <Image
-                      alt={article.coverImage.altText}
-                      className="news-card-cover"
-                      height={600}
-                      src={`/api/news/images/${article.coverImage.id}`}
-                      unoptimized
-                      width={1200}
-                    />
-                  </Link>
-                ) : null}
-                <p className="news-card-meta">
-                  <time dateTime={article.createdAt.toISOString()}>
-                    {formatDate(article.createdAt)}
-                  </time>
-                  <span aria-hidden="true"> · </span>
-                  <span>{article.authorName}</span>
-                </p>
-                {article.editedAt && article.editedByName && (
-                  <p className="news-card-edit-meta">
-                    Redigerad{" "}
-                    <time dateTime={article.editedAt.toISOString()}>
-                      {formatDate(article.editedAt)}
-                    </time>{" "}
-                    av {article.editedByName}
-                  </p>
-                )}
-                <h2>
-                  <Link href={`/nyheter/${encodeURIComponent(article.id)}`}>
-                    {article.title}
-                  </Link>
-                </h2>
-                <p>{article.excerpt}</p>
-                <Link
-                  aria-label={`Läs hela artikeln: ${article.title}`}
-                  className="news-read-more"
-                  href={`/nyheter/${encodeURIComponent(article.id)}`}
-                >
-                  Läs hela artikeln <span aria-hidden="true">→</span>
-                </Link>
-              </article>
-            ))
+            <div className="news-preview-grid">
+              {articles.map((article) => (
+                <NewsCard key={article.id} {...article} />
+              ))}
+            </div>
           )}
         </section>
       </main>
