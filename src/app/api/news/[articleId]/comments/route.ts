@@ -2,7 +2,7 @@ import { isSameOrigin } from "@/lib/account-security";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 
-const MAX_COMMENT_LENGTH = 2000;
+const MAX_COMMENT_LENGTH = 300;
 
 export async function POST(
   request: Request,
@@ -44,7 +44,7 @@ export async function POST(
   const body = payload.body.trim();
   if (!body || body.length > MAX_COMMENT_LENGTH) {
     return Response.json(
-      { error: "Kommentaren måste vara 1–2000 tecken." },
+      { error: "Kommentaren måste vara 1–300 tecken." },
       { status: 400 },
     );
   }

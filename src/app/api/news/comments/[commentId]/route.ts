@@ -27,8 +27,8 @@ export async function PATCH(
     return Response.json({ error: "Kommentaren får inte vara tom." }, { status: 400 });
   }
   const body = payload.body.trim();
-  if (!body || body.length > 2000) {
-    return Response.json({ error: "Kommentaren måste vara 1–2000 tecken." }, { status: 400 });
+  if (!body || body.length > 300) {
+    return Response.json({ error: "Kommentaren måste vara 1–300 tecken." }, { status: 400 });
   }
   const { commentId } = await params;
   const comment = await prisma.newsComment.findUnique({

@@ -247,7 +247,7 @@ export function NewsInteractions({
               <label>
                 Kommentar
                 <textarea
-                  maxLength={2000}
+                  maxLength={300}
                   onChange={(event) => setCommentBody(event.target.value)}
                   required
                   rows={4}
@@ -308,7 +308,7 @@ function CommentItem({
       {editingId === comment.id ? (
         <div className="news-comment-edit">
           <textarea
-            maxLength={2000}
+            maxLength={300}
             onChange={(event) => setEditingBody(event.target.value)}
             rows={4}
             value={editingBody}
@@ -345,7 +345,7 @@ function CommentItem({
               {editingId === reply.id ? (
                 <div className="news-comment-edit">
                   <textarea
-                    maxLength={2000}
+                    maxLength={300}
                     onChange={(event) => setEditingBody(event.target.value)}
                     rows={4}
                     value={editingBody}
