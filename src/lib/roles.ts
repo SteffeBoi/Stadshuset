@@ -26,6 +26,10 @@ export function canPublishNews(role: UserRole, isAdmin: boolean) {
   return isAdmin || ["CHAIRPERSON", "VICE_CHAIRPERSON"].includes(role);
 }
 
+export function canModerateComments(role: UserRole, isAdmin: boolean) {
+  return isAdmin || ["CHAIRPERSON", "VICE_CHAIRPERSON"].includes(role);
+}
+
 export function canViewStaffDirectory(role: UserRole, isAdmin: boolean) {
   return (
     isAdmin ||

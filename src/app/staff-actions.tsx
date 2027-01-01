@@ -3,7 +3,70 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { UserRole } from "@prisma/client";
-import { canAssignRole, roleLabels, roleOrder } from "@/lib/roles";
+import { canAssignRole, canModerateComments, roleLabels, roleOrder } from "@/lib/roles";
+
+export function CommentBlockSetting({
+  actorRole,
+  actorIsAdmin,
+  userId,
+  initialBlocked,
+}: {
+  actorRole: UserRole;
+  actorIsAdmin: boolean;
+  userId: string;
+  initialBlocked: boolean;
+}) {
+  const [blocked, setBlocked] = useState(initialBlocked);
+  const [isSaving, setIsSaving] = useState(false);
+  const [message, setMessage] = useState("");
+
+  if (!canModerateComments(actorRole, actorIsAdmin)) return null;
+
+  async function updateBlocked(nextBlocked: boolean) {
+    setIsSaving(true);
+    setMessage("");
+    try {
+      const response = await fetch(`/api/staff/${userId}/comment-block`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ blocked: nextBlocked }),
+      });
+      const result: unknown = await response.json();
+      if (!response.ok) {
+        setMessage(
+          typeof result === "object" &&
+            result !== null &&
+            "error" in result &&
+            typeof result.error === "string"
+            ? result.error
+            : "Inställningen kunde inte sparas.",
+        );
+        return;
+      }
+      setBlocked(nextBlocked);
+    } catch {
+      setMessage("Inställningen kunde inte sparas.");
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  return (
+    <section className="profile-section">
+      <h2>Kommentarer</h2>
+      <label className="admin-setting">
+        <input
+          checked={blocked}
+          disabled={isSaving}
+          onChange={(event) => void updateBlocked(event.target.checked)}
+          type="checkbox"
+        />
+        Stäng av kommentarsmöjlighet
+      </label>
+      <p className="account-form-message" aria-live="polite">{message}</p>
+    </section>
+  );
+}
 
 export function AdminSetting({
   userId,
