@@ -77,7 +77,11 @@ export async function PATCH(
     if (requestedIsAdmin && !target.isAdmin) {
       const pendingRequests = await transaction.passwordResetRequest.findMany({
         where: { resolvedAt: null },
-        select: { id: true, requestedAt: true },
+        select: {
+          id: true,
+          requestedAt: true,
+          user: { select: { username: true, displayName: true } },
+        },
       });
       for (const resetRequest of pendingRequests) {
         await notifyAdminsOfPasswordReset(transaction, resetRequest);

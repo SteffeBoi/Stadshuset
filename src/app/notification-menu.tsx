@@ -19,13 +19,31 @@ export function NotificationMenu({
   const [notifications, setNotifications] = useState(initialNotifications);
   const [isOpen, setIsOpen] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [isReadingAll, setIsReadingAll] = useState(false);
   const [message, setMessage] = useState("");
 
+  async function readAll() {
+    setIsReadingAll(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/notifications/read", { method: "POST" });
+      if (!response.ok) {
+        setMessage("Notiserna kunde inte markeras som lästa.");
+        return;
+      }
+      setNotifications([]);
+    } catch {
+      setMessage("Notiserna kunde inte markeras som lästa.");
+    } finally {
+      setIsReadingAll(false);
+    }
+  }
+
   async function openNotification(
-    event: React.MouseEvent<HTMLAnchorElement>,
     notification: NotificationItem,
+    event?: React.MouseEvent<HTMLAnchorElement>,
   ) {
-    event.preventDefault();
+    event?.preventDefault();
     setBusyId(notification.id);
     setMessage("");
     try {
@@ -41,7 +59,9 @@ export function NotificationMenu({
       setNotifications((current) =>
         current.filter((item) => item.id !== notification.id),
       );
-      router.push(notification.href);
+      if (notification.href) {
+        router.push(notification.href);
+      }
     } catch {
       setMessage("Kunde inte nå Stadshuset. Försök igen.");
     } finally {
@@ -86,19 +106,41 @@ export function NotificationMenu({
       </button>
       {isOpen && (
         <div className="notification-menu-panel">
-          <h2>Notiser</h2>
+          <div className="notification-menu-heading">
+            <h2>Notiser</h2>
+            {notifications.length > 0 && (
+              <button
+                disabled={isReadingAll}
+                onClick={() => void readAll()}
+                type="button"
+              >
+                {isReadingAll ? "Läser..." : "Läs alla"}
+              </button>
+            )}
+          </div>
           {notifications.length === 0 ? (
             <p>Inga olästa notiser.</p>
           ) : (
             <ul>
               {notifications.map((notification) => (
                 <li key={notification.id}>
-                  <a
-                    href={notification.href}
-                    onClick={(event) => void openNotification(event, notification)}
-                  >
-                    {busyId === notification.id ? "Öppnar..." : notification.title}
-                  </a>
+                  {notification.href ? (
+                    <a
+                      href={notification.href}
+                      onClick={(event) => void openNotification(notification, event)}
+                    >
+                      {busyId === notification.id ? "Öppnar..." : notification.title}
+                    </a>
+                  ) : (
+                    <button
+                      className="notification-menu-read-button"
+                      disabled={busyId === notification.id}
+                      onClick={() => void openNotification(notification)}
+                      type="button"
+                    >
+                      {busyId === notification.id ? "Läser..." : notification.title}
+                    </button>
+                  )}
                   <time dateTime={notification.createdAt}>
                     {new Intl.DateTimeFormat("sv-SE", {
                       dateStyle: "medium",

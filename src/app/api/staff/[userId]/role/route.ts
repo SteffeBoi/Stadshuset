@@ -3,6 +3,8 @@ import { isSameOrigin } from "@/lib/account-security";
 import { canAssignRole } from "@/lib/roles";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
+import { notifyRoleChange } from "@/lib/notifications";
+import { roleOrder } from "@/lib/roles";
 
 const validRoles = Object.values(UserRole);
 
@@ -115,6 +117,13 @@ export async function PATCH(
           where: { id: currentMayor.id },
           data: { role: "COUNCIL_MEMBER" },
         });
+        await notifyRoleChange(
+          transaction,
+          currentMayor.id,
+          "COUNCIL_MEMBER",
+          "DEMOTION",
+          `role-demotion:${currentMayor.id}:CHAIRPERSON:COUNCIL_MEMBER:${Date.now()}`,
+        );
       }
     }
 
@@ -122,6 +131,17 @@ export async function PATCH(
       where: { id: userId },
       data: { role: newRole },
     });
+    const oldRank = roleOrder.indexOf(target.role);
+    const newRank = roleOrder.indexOf(newRole);
+    if (oldRank !== newRank) {
+      await notifyRoleChange(
+        transaction,
+        target.id,
+        newRole,
+        newRank < oldRank ? "PROMOTION" : "DEMOTION",
+        `role-change:${target.id}:${target.role}:${newRole}:${Date.now()}`,
+      );
+    }
     return { ok: true as const };
   });
 

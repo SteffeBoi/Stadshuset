@@ -26,7 +26,7 @@ export async function POST(
   const processed = await prisma.$transaction(async (transaction) => {
     const resetRequest = await transaction.passwordResetRequest.findUnique({
       where: { userId },
-      select: { resolvedAt: true },
+      select: { id: true, resolvedAt: true },
     });
     if (!resetRequest || resetRequest.resolvedAt) return false;
 

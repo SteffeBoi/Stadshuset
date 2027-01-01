@@ -216,11 +216,39 @@ a {
 }
 
 .notification-menu-panel h2 {
-  margin: 0 0 0.6rem;
+  margin: 0;
   color: var(--navy-deep);
   font-family: Georgia, "Times New Roman", serif;
   font-size: 1.2rem;
   font-weight: 400;
+}
+
+.notification-menu-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.notification-menu-heading button,
+.notification-menu-read-button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--navy);
+  font: inherit;
+  font-size: 0.82rem;
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.notification-menu-heading button:disabled,
+.notification-menu-read-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
 }
 
 .notification-menu-panel > p,

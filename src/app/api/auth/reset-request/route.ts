@@ -55,7 +55,7 @@ export async function POST(request: Request) {
 
   const user = await prisma.user.findUnique({
     where: { username },
-    select: { id: true },
+    select: { id: true, username: true, displayName: true },
   });
   if (user) {
     const now = new Date();
@@ -75,7 +75,10 @@ export async function POST(request: Request) {
       `;
       const resetRequest = resetRequests[0];
       if (resetRequest) {
-        await notifyAdminsOfPasswordReset(transaction, resetRequest);
+        await notifyAdminsOfPasswordReset(transaction, {
+          ...resetRequest,
+          user: { username: user.username, displayName: user.displayName },
+        });
       }
     });
   }
