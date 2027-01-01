@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { connection } from "next/server";
-import Image from "next/image";
 import Link from "next/link";
+import { NewsCard } from "./news-card";
 import { SiteHeader } from "./site-header";
 
 export const instant = false;
@@ -56,13 +56,6 @@ export default async function Home() {
     }),
   ]);
 
-  const formatNewsDate = (date: Date) =>
-    new Intl.DateTimeFormat("sv-SE", {
-      dateStyle: "medium",
-      timeStyle: "short",
-      timeZone: "Europe/Stockholm",
-    }).format(date);
-
   return (
     <>
       <SiteHeader />
@@ -97,37 +90,7 @@ export default async function Home() {
           ) : (
             <div className="news-preview-grid">
               {newsArticles.map((article) => (
-                <Link
-                  className="news-preview-card"
-                  href={`/nyheter/${encodeURIComponent(article.id)}`}
-                  key={article.id}
-                >
-                  {article.coverImage ? (
-                    <Image
-                      alt={article.coverImage.altText}
-                      className="news-preview-image"
-                      height={360}
-                      src={`/api/news/images/${article.coverImage.id}`}
-                      unoptimized
-                      width={640}
-                    />
-                  ) : (
-                    <div className="news-preview-image-placeholder" aria-hidden="true">
-                      S
-                    </div>
-                  )}
-                  <div className="news-preview-card-content">
-                    <p className="news-preview-meta">
-                      <time dateTime={article.createdAt.toISOString()}>
-                        {formatNewsDate(article.createdAt)}
-                      </time>
-                      <span aria-hidden="true"> · </span>
-                      <span>{article.authorName}</span>
-                    </p>
-                    <h3>{article.title}</h3>
-                    <p>{article.excerpt}</p>
-                  </div>
-                </Link>
+                <NewsCard key={article.id} {...article} />
               ))}
             </div>
           )}
