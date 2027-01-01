@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { UserRole } from "@prisma/client";
+import { formatDateTime } from "@/lib/date-time";
 
 export type NewsCommentData = {
   id: string;
@@ -407,25 +408,18 @@ function CommentAuthor({ comment }: { comment: NewsCommentData }) {
 }
 
 function CommentMeta({ comment }: { comment: NewsCommentData }) {
-  const created = new Intl.DateTimeFormat("sv-SE", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Europe/Stockholm",
-  }).format(new Date(comment.createdAt));
-  const edited = comment.editedAt
-    ? new Intl.DateTimeFormat("sv-SE", {
-        dateStyle: "medium",
-        timeStyle: "short",
-        timeZone: "Europe/Stockholm",
-      }).format(new Date(comment.editedAt))
-    : null;
   return (
     <p className="news-comment-meta">
-      <time dateTime={comment.createdAt}>{created}</time>
-      {edited && (
+      <time dateTime={comment.createdAt}>{formatDateTime(comment.createdAt)}</time>
+      {comment.editedAt && (
         <>
           <span aria-hidden="true"> · </span>
-          <span>Redigerad <time dateTime={comment.editedAt ?? undefined}>{edited}</time></span>
+          <span>
+            Redigerad{" "}
+            <time dateTime={comment.editedAt}>
+              {formatDateTime(comment.editedAt)}
+            </time>
+          </span>
         </>
       )}
     </p>

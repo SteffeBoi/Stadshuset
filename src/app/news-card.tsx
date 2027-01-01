@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { formatDateTime } from "@/lib/date-time";
 
 type NewsCardProps = {
   id: string;
@@ -25,11 +26,6 @@ export function NewsCard({
   likeCount = 0,
   commentCount = 0,
 }: NewsCardProps) {
-  const published = new Intl.DateTimeFormat("sv-SE", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Europe/Stockholm",
-  }).format(createdAt);
   return (
     <Link
       className="news-preview-card"
@@ -51,7 +47,7 @@ export function NewsCard({
       )}
       <div className="news-preview-card-content">
         <p className="news-preview-meta">
-          <time dateTime={createdAt.toISOString()}>{published}</time>
+          <time dateTime={createdAt.toISOString()}>{formatDateTime(createdAt)}</time>
           <span aria-hidden="true"> · </span>
           <span>{authorName}</span>
         </p>

@@ -1513,6 +1513,14 @@ button.bulletin-note {
   font-size: 0.82rem;
 }
 
+.news-article-footer p {
+  margin: 0;
+}
+
+.news-article-footer p + p {
+  margin-top: 0.25rem;
+}
+
 .news-interactions {
   margin-top: 1.5rem;
   padding-top: 1.2rem;

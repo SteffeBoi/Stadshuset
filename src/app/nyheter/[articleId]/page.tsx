@@ -3,6 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { canManageNewsArticle } from "@/lib/news";
+import { formatDateTime } from "@/lib/date-time";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 import { NewsMarkdown } from "../../news-markdown";
@@ -11,14 +12,6 @@ import { NewsInteractions } from "../../news-interactions";
 import { SiteHeader } from "../../site-header";
 
 export const instant = false;
-
-function formatDate(date: Date) {
-  return new Intl.DateTimeFormat("sv-SE", {
-    dateStyle: "long",
-    timeStyle: "short",
-    timeZone: "Europe/Stockholm",
-  }).format(date);
-}
 
 export default async function NewsArticlePage({
   params,
@@ -94,23 +87,6 @@ export default async function NewsArticlePage({
             <p className="eyebrow">Senaste nytt</p>
             <h1>{article.title}</h1>
             <p className="news-article-excerpt">{article.excerpt}</p>
-            <p className="news-card-meta">
-              Publicerad{" "}
-              <time dateTime={article.createdAt.toISOString()}>
-                {formatDate(article.createdAt)}
-              </time>
-              <span aria-hidden="true"> · </span>
-              <span>{article.authorName}</span>
-            </p>
-            {article.editedAt && article.editedByName && (
-              <p className="news-card-edit-meta">
-                Redigerad{" "}
-                <time dateTime={article.editedAt.toISOString()}>
-                  {formatDate(article.editedAt)}
-                </time>{" "}
-                av {article.editedByName}
-              </p>
-            )}
           </header>
           {user &&
             !user.mustChangePassword &&
@@ -121,19 +97,21 @@ export default async function NewsArticlePage({
             <NewsMarkdown source={article.body} />
           </div>
           <footer className="news-article-footer">
-            Publicerad{" "}
-            <time dateTime={article.createdAt.toISOString()}>
-              {formatDate(article.createdAt)}
-            </time>
+            <p>
+              Publicerad{" "}
+              <time dateTime={article.createdAt.toISOString()}>
+                {formatDateTime(article.createdAt)}
+              </time>{" "}
+              · {article.authorName}
+            </p>
             {article.editedAt && article.editedByName && (
-              <>
-                <span aria-hidden="true"> · </span>
+              <p>
                 Redigerad{" "}
                 <time dateTime={article.editedAt.toISOString()}>
-                  {formatDate(article.editedAt)}
+                  {formatDateTime(article.editedAt)}
                 </time>{" "}
                 av {article.editedByName}
-              </>
+              </p>
             )}
           </footer>
           <NewsInteractions
