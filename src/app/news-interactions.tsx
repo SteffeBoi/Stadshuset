@@ -184,7 +184,12 @@ export function NewsInteractions({
           ? `${likerNames[0] ?? "Någon"} och ${likerNames[1] ?? "någon"} gillar detta`
           : `${likerNames[0] ?? "Någon"} och ${likeCount - 1} andra gillar detta`;
 
-  const topLevelComments = comments.filter((comment) => comment.parentId === null);
+  const commentsById = new Map(comments.map((comment) => [comment.id, comment]));
+  const flatComments = comments.map((comment) => {
+    const parent = comment.parentId ? commentsById.get(comment.parentId) : null;
+    return parent?.parentId ? { ...comment, parentId: parent.parentId } : comment;
+  });
+  const topLevelComments = flatComments.filter((comment) => comment.parentId === null);
 
   return (
     <section className="news-interactions" aria-label="Gillningar och kommentarer">
@@ -212,7 +217,7 @@ export function NewsInteractions({
               <CommentItem
                 key={comment.id}
                 comment={comment}
-                comments={comments}
+                comments={flatComments}
                 currentUserId={currentUserId}
                 editingBody={editingBody}
                 editingId={editingId}

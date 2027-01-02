@@ -68,26 +68,21 @@ export async function POST(
             id: true,
             parentId: true,
             userId: true,
-            parent: { select: { parentId: true } },
+            parent: { select: { id: true } },
           },
         })
       : null;
     if (parentId && !parent) {
       return { error: "Kommentaren kan inte besvaras." as const, status: 400 };
     }
-    if (parent?.parentId && parent.parent?.parentId) {
-      return {
-        error: "Svar kan bara gå tre nivåer djupt." as const,
-        status: 400,
-      };
-    }
+    const threadRootId = parent?.parentId ? parent.parent?.id : parent?.id;
 
     const comment = await transaction.newsComment.create({
-      data: { articleId, userId: actor.id, parentId, body },
+      data: { articleId, userId: actor.id, parentId: threadRootId ?? null, body },
       select: { id: true },
     });
 
-    if (parent && !parent.parentId && parent.userId !== actor.id) {
+    if (parent && parent.userId !== actor.id) {
       await transaction.notification.create({
         data: {
           userId: parent.userId,
