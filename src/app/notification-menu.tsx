@@ -8,6 +8,7 @@ type NotificationItem = {
   title: string;
   href: string;
   createdAt: string;
+  readAt: string | null;
 };
 
 export function NotificationMenu({
@@ -31,7 +32,10 @@ export function NotificationMenu({
         setMessage("Notiserna kunde inte markeras som lästa.");
         return;
       }
-      setNotifications([]);
+      const readAt = new Date().toISOString();
+      setNotifications((current) =>
+        current.map((item) => ({ ...item, readAt: item.readAt ?? readAt })),
+      );
     } catch {
       setMessage("Notiserna kunde inte markeras som lästa.");
     } finally {
@@ -57,7 +61,11 @@ export function NotificationMenu({
       }
 
       setNotifications((current) =>
-        current.filter((item) => item.id !== notification.id),
+        current.map((item) =>
+          item.id === notification.id
+            ? { ...item, readAt: item.readAt ?? new Date().toISOString() }
+            : item,
+        ),
       );
       if (notification.href) {
         router.push(notification.href);
@@ -69,12 +77,14 @@ export function NotificationMenu({
     }
   }
 
+  const unreadCount = notifications.filter((item) => item.readAt === null).length;
+
   return (
     <div className="notification-menu">
       <button
         aria-label={
-          notifications.length > 0
-            ? `Notiser, ${notifications.length} olästa`
+          unreadCount > 0
+            ? `Notiser, ${unreadCount} olästa`
             : "Notiser"
         }
         aria-expanded={isOpen}
@@ -98,9 +108,9 @@ export function NotificationMenu({
             strokeWidth="1.7"
           />
         </svg>
-        {notifications.length > 0 && (
+        {unreadCount > 0 && (
           <span className="notification-count" aria-hidden="true">
-            {notifications.length}
+            {unreadCount}
           </span>
         )}
       </button>
@@ -108,7 +118,7 @@ export function NotificationMenu({
         <div className="notification-menu-panel">
           <div className="notification-menu-heading">
             <h2>Notiser</h2>
-            {notifications.length > 0 && (
+            {unreadCount > 0 && (
               <button
                 disabled={isReadingAll}
                 onClick={() => void readAll()}
@@ -119,11 +129,14 @@ export function NotificationMenu({
             )}
           </div>
           {notifications.length === 0 ? (
-            <p>Inga olästa notiser.</p>
+            <p>Inga notiser.</p>
           ) : (
             <ul>
               {notifications.map((notification) => (
-                <li key={notification.id}>
+                <li
+                  className={notification.readAt ? "notification-read" : undefined}
+                  key={notification.id}
+                >
                   {notification.href ? (
                     <a
                       href={notification.href}
@@ -148,6 +161,7 @@ export function NotificationMenu({
                       timeZone: "Europe/Stockholm",
                     }).format(new Date(notification.createdAt))}
                   </time>
+                  {notification.readAt && <span className="notification-read-label">Läst</span>}
                 </li>
               ))}
             </ul>

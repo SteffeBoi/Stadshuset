@@ -270,6 +270,15 @@ a {
   gap: 0.2rem;
 }
 
+.notification-menu-panel li.notification-read {
+  opacity: 0.72;
+}
+
+.notification-read-label {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
 .notification-menu-panel li a {
   color: var(--navy);
   font-weight: 700;
@@ -1670,9 +1679,16 @@ button.bulletin-note {
 }
 
 .news-comment {
+  scroll-margin-top: 6rem;
   padding: 0.9rem;
   border: 1px solid #e3ded3;
   background: #fff;
+}
+
+.news-comment:target {
+  border-color: var(--gold);
+  background: #fff8e8;
+  box-shadow: 0 0 0 3px rgb(201 169 106 / 24%);
 }
 
 .news-comment-author {
