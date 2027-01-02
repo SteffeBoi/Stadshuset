@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
+import { getReadNotificationCutoff } from "@/lib/notifications";
 import { NotificationMenu } from "./notification-menu";
 import { UserMenu } from "./user-menu";
 
@@ -14,10 +15,7 @@ export async function SiteHeader() {
     readAt: Date | null;
   }[] = [];
   if (user && !user.mustChangePassword) {
-    const [databaseNow] = await prisma.$queryRaw<Date[]>`SELECT CURRENT_TIMESTAMP AS now`;
-    const readRetentionCutoff = new Date(
-      databaseNow.getTime() - 7 * 24 * 60 * 60 * 1000,
-    );
+    const readRetentionCutoff = getReadNotificationCutoff();
     await prisma.notification.deleteMany({
       where: {
         userId: user.id,
