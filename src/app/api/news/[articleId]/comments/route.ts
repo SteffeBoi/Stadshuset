@@ -52,23 +52,56 @@ export async function POST(
     "parentId" in payload && typeof payload.parentId === "string"
       ? payload.parentId
       : null;
+  if ("parentId" in payload && payload.parentId !== null && typeof payload.parentId !== "string") {
+    return Response.json({ error: "Kommentaren kan inte besvaras." }, { status: 400 });
+  }
   const { articleId } = await params;
 
   if (!(await prisma.newsArticle.findUnique({ where: { id: articleId }, select: { id: true } }))) {
     return Response.json({ error: "Artikeln hittades inte." }, { status: 404 });
   }
-  if (parentId) {
-    const parent = await prisma.newsComment.findFirst({
-      where: { id: parentId, articleId, parentId: null },
+  const result = await prisma.$transaction(async (transaction) => {
+    const parent = parentId
+      ? await transaction.newsComment.findFirst({
+          where: { id: parentId, articleId, deletedAt: null },
+          select: {
+            id: true,
+            parentId: true,
+            userId: true,
+            parent: { select: { parentId: true } },
+          },
+        })
+      : null;
+    if (parentId && !parent) {
+      return { error: "Kommentaren kan inte besvaras." as const, status: 400 };
+    }
+    if (parent?.parentId && parent.parent?.parentId) {
+      return {
+        error: "Svar kan bara gå tre nivåer djupt." as const,
+        status: 400,
+      };
+    }
+
+    const comment = await transaction.newsComment.create({
+      data: { articleId, userId: actor.id, parentId, body },
       select: { id: true },
     });
-    if (!parent) {
-      return Response.json({ error: "Kommentaren kan inte besvaras." }, { status: 400 });
-    }
-  }
 
-  await prisma.newsComment.create({
-    data: { articleId, userId: actor.id, parentId, body },
+    if (parent && !parent.parentId && parent.userId !== actor.id) {
+      await transaction.notification.create({
+        data: {
+          userId: parent.userId,
+          type: "NEWS_COMMENT_REPLY",
+          title: `${actor.displayName} har svarat på din kommentar`,
+          href: `/nyheter/${encodeURIComponent(articleId)}#comment-${encodeURIComponent(parent.id)}`,
+          sourceKey: `news-comment-reply:${comment.id}`,
+        },
+      });
+    }
+    return { ok: true as const };
   });
+  if ("error" in result) {
+    return Response.json({ error: result.error }, { status: result.status });
+  }
   return Response.json({ ok: true }, { status: 201 });
 }

@@ -279,6 +279,7 @@ export function NewsInteractions({
 function CommentItem({
   comment,
   comments,
+  depth = 0,
   currentUserId,
   editingBody,
   editingId,
@@ -292,6 +293,7 @@ function CommentItem({
 }: {
   comment: NewsCommentData;
   comments: NewsCommentData[];
+  depth?: number;
   currentUserId: string | null;
   editingBody: string;
   editingId: string | null;
@@ -305,7 +307,7 @@ function CommentItem({
 }) {
   const replies = comments.filter((item) => item.parentId === comment.id);
   return (
-    <article className="news-comment">
+    <article className={`news-comment${depth > 0 ? " news-comment-reply" : ""}`} id={`comment-${comment.id}`}>
       <CommentAuthor comment={comment} />
       {editingId === comment.id ? (
         <div className="news-comment-edit">
@@ -329,7 +331,7 @@ function CommentItem({
       )}
       <CommentMeta comment={comment} />
       <div className="news-comment-actions">
-        {!comment.deletedAt && comment.parentId === null && currentUserId && (
+        {!comment.deletedAt && depth < 2 && currentUserId && (
           <button type="button" onClick={() => onReply(comment)}>Svara</button>
         )}
         {!comment.deletedAt && currentUserId === comment.user.id && editingId !== comment.id && (
@@ -342,38 +344,22 @@ function CommentItem({
       {replies.length > 0 && (
         <div className="news-comment-replies">
           {replies.map((reply) => (
-            <article className="news-comment news-comment-reply" key={reply.id}>
-              <CommentAuthor comment={reply} />
-              {editingId === reply.id ? (
-                <div className="news-comment-edit">
-                  <textarea
-                    maxLength={300}
-                    onChange={(event) => setEditingBody(event.target.value)}
-                    rows={4}
-                    value={editingBody}
-                  />
-                  <button
-                    className="secondary-submit"
-                    disabled={isWorking || !editingBody.trim()}
-                    onClick={() => onSaveEdit(reply.id)}
-                    type="button"
-                  >
-                    Spara
-                  </button>
-                </div>
-              ) : (
-                <p className="news-comment-body">{reply.body}</p>
-              )}
-              <CommentMeta comment={reply} />
-              <div className="news-comment-actions">
-                {!reply.deletedAt && currentUserId === reply.user.id && editingId !== reply.id && (
-                  <button type="button" onClick={() => onEdit(reply)}>Redigera</button>
-                )}
-                {!reply.deletedAt && isModerator && (
-                  <button type="button" onClick={() => onDelete(reply.id)}>Ta bort</button>
-                )}
-              </div>
-            </article>
+            <CommentItem
+              key={reply.id}
+              comment={reply}
+              comments={comments}
+              currentUserId={currentUserId}
+              depth={depth + 1}
+              editingBody={editingBody}
+              editingId={editingId}
+              isModerator={isModerator}
+              isWorking={isWorking}
+              onDelete={onDelete}
+              onEdit={onEdit}
+              onReply={onReply}
+              onSaveEdit={onSaveEdit}
+              setEditingBody={setEditingBody}
+            />
           ))}
         </div>
       )}

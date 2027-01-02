@@ -6,13 +6,33 @@ import { UserMenu } from "./user-menu";
 
 export async function SiteHeader() {
   const user = await getCurrentUser();
-  const notifications = user && !user.mustChangePassword
-    ? await prisma.notification.findMany({
-        where: { userId: user.id, readAt: null },
-        orderBy: { createdAt: "desc" },
-        select: { id: true, title: true, href: true, createdAt: true },
-      })
-    : [];
+  let notifications: {
+    id: string;
+    title: string;
+    href: string;
+    createdAt: Date;
+    readAt: Date | null;
+  }[] = [];
+  if (user && !user.mustChangePassword) {
+    const [databaseNow] = await prisma.$queryRaw<Date[]>`SELECT CURRENT_TIMESTAMP AS now`;
+    const readRetentionCutoff = new Date(
+      databaseNow.getTime() - 7 * 24 * 60 * 60 * 1000,
+    );
+    await prisma.notification.deleteMany({
+      where: {
+        userId: user.id,
+        readAt: { lt: readRetentionCutoff },
+      },
+    });
+    notifications = await prisma.notification.findMany({
+      where: {
+        userId: user.id,
+        OR: [{ readAt: null }, { readAt: { gte: readRetentionCutoff } }],
+      },
+      orderBy: { createdAt: "desc" },
+      select: { id: true, title: true, href: true, createdAt: true, readAt: true },
+    });
+  }
 
   return (
     <header className="site-header">
@@ -34,6 +54,7 @@ export async function SiteHeader() {
                   initialNotifications={notifications.map((notification) => ({
                     ...notification,
                     createdAt: notification.createdAt.toISOString(),
+                    readAt: notification.readAt?.toISOString() ?? null,
                   }))}
                 />
               )}
