@@ -1,6 +1,10 @@
 import type { Prisma, UserRole } from "@prisma/client";
 import { roleLabels } from "./roles";
 
+export function getReadNotificationCutoff() {
+  return new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+}
+
 export async function notifyAdminsOfPasswordReset(
   transaction: Prisma.TransactionClient,
   resetRequest: {
